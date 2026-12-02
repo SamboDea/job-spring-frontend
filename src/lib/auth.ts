@@ -1,8 +1,14 @@
 import { betterAuth } from "better-auth";
 import { customSession, admin } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { pool } from "./db";
 import { sendMail } from "./sendMail";
+import { sendTelegram, escapeHtml } from "./telegram";
+
+const MAX_FAILS = 3;
+const LOCK_MINUTES = 15;
+const LOCK_MS = LOCK_MINUTES * 60 * 1000;
 
 export const auth = betterAuth({
   database: pool,
@@ -11,8 +17,10 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     requireEmailVerification: true,
-    sendResetPassword: async ({ user, url, token }) => {
-      await sendMail({
+    resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      void sendMail({
         to: user.email,
         subject: "Reset your JobSpring password",
         html: `
@@ -29,20 +37,16 @@ export const auth = betterAuth({
                   If you didn't request this, you can safely ignore this email.
               </p>
           </div>
-        `,
+          `,
       });
     },
-    resetPasswordTokenExpiresIn: 3600,
-    revokeSessionsOnPasswordReset: true,
   },
 
   emailVerification: {
     sendOnSignUp: true,
-
     autoSignInAfterVerification: true,
-
-    sendVerificationEmail: async ({ user, url, token }, request) => {
-      await sendMail({
+    sendVerificationEmail: async ({ user, url }) => {
+      void sendMail({
         to: user.email,
         subject: "Verify your email address - JobSpring",
         html: `
@@ -74,54 +78,145 @@ export const auth = betterAuth({
   },
 
   socialProviders: {
-    google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! },
-    github: { clientId: process.env.GITHUB_CLIENT_ID!, clientSecret: process.env.GITHUB_CLIENT_SECRET! },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    },
   },
 
   session: {
     expiresIn: 60 * 60 * 2,
-    updateAge: 0,
+  },
+
+  user: {
+    additionalFields: {
+      failedAttempts: { type: "number", defaultValue: 0, input: false },
+      lockedUntil: { type: "date", required: false, input: false },
+    },
   },
 
   rateLimit: {
     enabled: true,
+    storage: "database",
     window: 60,
     max: 100,
     customRules: {
-      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-in/email": { window: 60, max: 10 },
       "/sign-up/email": { window: 60, max: 5 },
       "/request-password-reset": { window: 60, max: 3 },
     },
   },
 
-  advanced: {
-    useSecureCookies: process.env.NODE_ENV === "production",
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+
+      const email = ctx.body?.email;
+      if (typeof email !== "string") return;
+
+      const found = await ctx.context.internalAdapter.findUserByEmail(email);
+      const user: any = found?.user;
+      if (!user?.lockedUntil) return;
+
+      const lockedUntil = new Date(user.lockedUntil);
+
+      if (lockedUntil > new Date()) {
+        const minutes = Math.ceil((lockedUntil.getTime() - Date.now()) / 60000);
+        throw new APIError("FORBIDDEN", {
+          message: `Too many failed attempts. Try again in ${minutes} minute(s).`,
+        });
+      }
+
+      // Lock expired: fresh set of tries
+      await ctx.context.internalAdapter.updateUser(user.id, {
+        failedAttempts: 0,
+        lockedUntil: null,
+      });
+    }),
+
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+
+      const email = ctx.body?.email;
+      if (typeof email !== "string") return;
+
+      const found = await ctx.context.internalAdapter.findUserByEmail(email);
+      const user: any = found?.user;
+      if (!user) return;
+
+      const returned = ctx.context.returned;
+
+      if (isAPIError(returned)) {
+        if (returned.statusCode !== 401) return; // only wrong credentials
+
+        const attempts = (user.failedAttempts ?? 0) + 1;
+        await ctx.context.internalAdapter.updateUser(user.id, {
+          failedAttempts: attempts,
+          lockedUntil:
+            attempts >= MAX_FAILS ? new Date(Date.now() + LOCK_MS) : null,
+        });
+      } else if (user.failedAttempts > 0 || user.lockedUntil) {
+        await ctx.context.internalAdapter.updateUser(user.id, {
+          failedAttempts: 0,
+          lockedUntil: null,
+        });
+      }
+    }),
+  },
+
+  databaseHooks: {
+    session: {
+      create: {
+        after: async (session, ctx) => {
+          const found = await ctx?.context.internalAdapter.findUserById(
+            session.userId,
+          );
+          const user: any = found;
+          if (!user) return;
+
+          const time = new Date().toLocaleString("en-GB", {
+            timeZone: "Asia/Phnom_Penh",
+          });
+
+          void sendTelegram(
+            [
+              "🔐 <b>New login</b>",
+              `👤 ${escapeHtml(user.name ?? "-")}`,
+              `📧 ${escapeHtml(user.email)}`,
+              `🏷 Role: ${escapeHtml(user.role ?? "candidate")}`,
+              `🌐 IP: ${escapeHtml(session.ipAddress ?? "unknown")}`,
+              `💻 ${escapeHtml(session.userAgent ?? "unknown")}`,
+              `🕒 ${time}`,
+            ].join("\n"),
+          );
+        },
+      },
+    },
   },
 
   plugins: [
-    admin({
-      defaultRole: "candidate",
-      adminRoles: ["admin"],
-    }),
+    admin({ defaultRole: "candidate" }),
 
-    customSession(async ({ user, session }) => {
-      return {
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          emailVerified: user.emailVerified,
-          image: user.image,
-          role: (user as any).role ?? "user",
-          banned: (user as any).banned ?? false,
-          banReason: (user as any).banReason ?? null,
-          banExpires: (user as any).banExpires ?? null,
-        },
-        session: {
-          expiresAt: session.expiresAt,
-        },
-      };
-    }),
+    customSession(async ({ user, session }) => ({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        image: user.image,
+        role: (user as any).role ?? "candidate",
+        banned: (user as any).banned ?? false,
+        banReason: (user as any).banReason ?? null,
+        banExpires: (user as any).banExpires ?? null,
+      },
+      session: {
+        expiresAt: session.expiresAt,
+      },
+    })),
 
     nextCookies(),
   ],

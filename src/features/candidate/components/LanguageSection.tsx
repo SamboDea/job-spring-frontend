@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as Yup from "yup";
 import Swal from "sweetalert2";
-import { DynamicEntrySection } from "@/src/components/seeker/DynamicEntrySection";
+import { DynamicEntrySection } from "@/src/components/candidate/DynamicEntrySection";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
 import useLanguage from "@/src/features/candidate/languages/useLanguage";
 import useLanguageLevel from "@/src/features/candidate/languageLevel/useLanguageLevel";

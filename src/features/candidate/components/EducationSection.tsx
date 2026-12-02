@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import Swal from "sweetalert2";
-import { DynamicEntrySection } from "@/src/components/seeker/DynamicEntrySection";
+import { DynamicEntrySection } from "@/src/components/candidate/DynamicEntrySection";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
 import useEducation from "@/src/features/candidate/education/useEducation";
 import { EducationPayload } from "@/src/features/candidate/education/types";

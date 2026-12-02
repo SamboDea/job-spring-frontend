@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DynamicEntrySection } from "@/src/components/seeker/DynamicEntrySection";
+import { DynamicEntrySection } from "@/src/components/candidate/DynamicEntrySection";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
 import useWorkExperience from "@/src/features/candidate/work-experience/useWorkExperience";
 import { WorkExperiencePayload } from "@/src/features/candidate/work-experience/types";

@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/src/i18n/routing";
-import Swal from "sweetalert2";
+import { ErrorTelemetry } from "@/src/components/ErrorTelemetry";
 
 
 const kantumruyPro = Kantumruy_Pro({
@@ -53,6 +53,7 @@ export default async function RootLayout({
       <body suppressHydrationWarning className={bodyFontClass}
         style={{ ["--active-font" as string]: activeFontVar }}>
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <ErrorTelemetry />
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>

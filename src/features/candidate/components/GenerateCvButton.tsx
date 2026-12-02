@@ -60,19 +60,52 @@ export default function GenerateCvButton() {
         setPickerOpen(true);
     };
 
-    const handleGenerate = async (selected: CvTemplateId, previewUrl?: string) => {
+    // const handleGenerate = async (selected: CvTemplateId, previewUrl?: string) => {
+    //     const data = previewData ?? build();
+    //     if (!data) return;
+
+    //     setTemplate(selected);
+
+
+    //     if (previewUrl) {
+    //         saveBlobUrl(previewUrl, buildFileName(data.fullName));
+    //         setPickerOpen(false);
+    //         void showSuccess();
+    //         return;
+    //     }
+
+    //     setPickerOpen(false);
+    //     setBusy(true);
+    //     void showLoading();
+
+    //     try {
+    //         const profile = await imageToDataUrl(data.profile);
+    //         const cvData = { ...data, profile };
+
+    //         const [{ pdf }, { default: CvDocument }] = await Promise.all([
+    //             import("@react-pdf/renderer"),
+    //             import("./CvDocument"),
+    //         ]);
+    //         const blob = await pdf(
+    //             <CvDocument data={cvData} template={selected} />
+    //         ).toBlob();
+
+    //         const url = URL.createObjectURL(blob);
+    //         saveBlobUrl(url, buildFileName(data.fullName));
+    //         URL.revokeObjectURL(url);
+
+    //         void showSuccess();
+    //     } catch (e) {
+    //         console.error(e);
+    //         void showError();
+    //     } finally {
+    //         setBusy(false);
+    //     }
+    // };
+
+    const handleGenerate = async (selected: CvTemplateId) => {
         const data = previewData ?? build();
         if (!data) return;
-
-        setTemplate(selected);
-
-
-        if (previewUrl) {
-            saveBlobUrl(previewUrl, buildFileName(data.fullName));
-            setPickerOpen(false);
-            void showSuccess();
-            return;
-        }
 
         setPickerOpen(false);
         setBusy(true);
@@ -86,14 +119,13 @@ export default function GenerateCvButton() {
                 import("@react-pdf/renderer"),
                 import("./CvDocument"),
             ]);
-            const blob = await pdf(
-                <CvDocument data={cvData} template={selected} />
-            ).toBlob();
+            const blob = await pdf(<CvDocument data={cvData} template={selected} />).toBlob();
 
             const url = URL.createObjectURL(blob);
             saveBlobUrl(url, buildFileName(data.fullName));
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
 
+            setTemplate(selected);   // only after the download is done
             void showSuccess();
         } catch (e) {
             console.error(e);

@@ -25,9 +25,10 @@ export default async function DashboardLayout({
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col overflow-y-auto p-0 md:p-5">
-                <DashboardHeader user={session.user} role={role} />
+                {/* <DashboardHeader user={session.user} role={role} /> */}
 
-                <main className="flex-1 p-4 md:mt-5 md:p-0">{children}</main>
+                {/* <main className="flex-1 p-4 md:mt-5 md:p-0">{children}</main> */}
+                <main className="flex-1">{children}</main>
             </div>
         </div>
     );

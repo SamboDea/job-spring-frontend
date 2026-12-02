@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as Yup from "yup";
-import { DynamicEntrySection } from "@/src/components/seeker/DynamicEntrySection";
+import { DynamicEntrySection } from "@/src/components/candidate/DynamicEntrySection";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
 import useReference from "@/src/features/candidate/reference/useReference";
 import { ReferencePayload } from "@/src/features/candidate/reference/types";

@@ -69,6 +69,8 @@ export default function CvTemplatePickerModal({
             });
             urlsRef.current = {};
             inflight.current = {};
+            setPreviews({});
+            setCvData(null);
         };
     }, [open, data]);
 

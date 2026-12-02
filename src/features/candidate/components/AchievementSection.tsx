@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DynamicEntrySection } from "@/src/components/seeker/DynamicEntrySection";
+import { DynamicEntrySection } from "@/src/components/candidate/DynamicEntrySection";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
 import useAcheivement from "@/src/features/candidate/achievement/useAchievement";
 import { AchievementPayload, AchievementRes } from "@/src/features/candidate/achievement/types";

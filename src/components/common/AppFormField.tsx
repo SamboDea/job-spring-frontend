@@ -13,6 +13,7 @@ import {
     Select,
     SelectChangeEvent,
     Stack,
+    Switch,
     TextField,
 } from "@mui/material";
 import { useField, useFormikContext } from "formik";
@@ -394,6 +395,7 @@ export function TextFormField({ name, sx, ...props }: TextFormFieldProps) {
             {...field}
             {...props}
             fullWidth
+            value={field.value ?? ""}
             suppressHydrationWarning
             error={meta.touched && Boolean(meta.error)}
             helperText={meta.touched && meta.error}
@@ -521,6 +523,17 @@ export function AutocompleteFormField(props: AutocompleteFieldProps) {
                     helperText={meta.touched && meta.error}
                 />
             )}
+        />
+    );
+}
+
+export function SwitchFormField({ name, label }: { name: string; label: string }) {
+    const [field] = useField({ name, type: "checkbox" });
+
+    return (
+        <FormControlLabel
+            control={<Switch {...field} checked={Boolean(field.checked)} color="success" />}
+            label={label}
         />
     );
 }

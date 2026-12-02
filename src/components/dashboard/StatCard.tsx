@@ -29,17 +29,16 @@ export default function StatCard({
 
     return (
         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${c.iconBg}`}>
-                <Icon className={`h-6 w-6 ${c.icon}`} />
+            <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.iconBg}`}>
+                <Icon className={`h-5 w-5 ${c.icon}`} />
             </div>
 
             <h3 className="mt-5 text-lg font-bold text-gray-900">{label}</h3>
 
-            <p className={`mt-3 text-5xl font-extrabold leading-none ${c.value}`}>
+            <p className={`mt-3 text-4xl font-extrabold leading-none ${c.value}`}>
                 {typeof value === "number" ? value.toLocaleString() : value}
             </p>
-
-            <p className="mt-5 text-sm text-gray-700">{caption}</p>
+            <p className="mt-2 text-sm text-gray-700">{caption}</p>
         </div>
     );
 }

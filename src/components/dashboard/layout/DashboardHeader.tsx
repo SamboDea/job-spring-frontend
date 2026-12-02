@@ -48,7 +48,7 @@ export default function DashboardHeader({ role, user }: Props) {
 
     return (
         <>
-            <header className="flex items-center justify-between rounded-xl bg-white px-4 py-3 shadow-sm">
+            <header className="sticky top-0 z-30 flex items-center justify-between rounded-xl bg-white px-4 py-2 shadow-sm">
                 <button
                     type="button"
                     onClick={() => setDrawerOpen(true)}
@@ -65,19 +65,19 @@ export default function DashboardHeader({ role, user }: Props) {
                         aria-haspopup="menu"
                         aria-expanded={menuOpen}
                         aria-label="Account menu"
-                        className="cursor-pointer rounded-full ring-2 ring-[#14533f]/30 focus-visible:outline-2 focus-visible:outline-[#696CFF]"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full ring-2 ring-[#14533f]/30 focus-visible:outline-2 focus-visible:outline-[#696CFF]"
                     >
                         {user.image ? (
                             <Image
                                 key={user.image}
                                 src={user.image}
                                 alt={user.name || "User"}
-                                width={48}
-                                height={48}
-                                className="h-11 w-11 rounded-full object-cover"
+                                width={44}
+                                height={44}
+                                className="block h-full w-full rounded-full object-cover"
                             />
                         ) : (
-                            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#14533f] text-sm font-semibold text-white">
+                            <span className="flex h-full w-full items-center justify-center rounded-full bg-[#14533f] text-sm font-semibold text-white">
                                 {initials}
                             </span>
                         )}

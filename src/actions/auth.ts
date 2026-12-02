@@ -2,29 +2,58 @@
 
 import { auth } from "@/src/lib/auth";
 import { pool } from "@/src/lib/db";
-import { headers } from "next/headers";
+import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth";
 import type { Candidate } from "@/src/features/candidate/personal-information/types";
-import { createCandidate, getCandidateByUserId } from "@/src/features/candidate/personal-information/action";
+import {
+    createCandidate,
+    getCandidateByUserId,
+} from "@/src/features/candidate/personal-information/action";
 
 export type AuthState = { error: string | null };
 
 const BASE_URL = process.env.BETTER_AUTH_URL!;
+
+function applySetCookies(
+    res: Response,
+    store: Awaited<ReturnType<typeof cookies>>
+) {
+    for (const raw of res.headers.getSetCookie()) {
+        const [pair, ...attrs] = raw.split(";").map((s) => s.trim());
+        const i = pair.indexOf("=");
+        if (i < 1) continue;
+
+        const name = pair.slice(0, i);
+        const value = decodeURIComponent(pair.slice(i + 1));
+
+        const opts: Record<string, any> = {};
+        for (const a of attrs) {
+            const [k, v] = a.split("=");
+            switch (k.toLowerCase()) {
+                case "path": opts.path = v; break;
+                case "max-age": opts.maxAge = Number(v); break;
+                case "expires": opts.expires = new Date(v); break;
+                case "httponly": opts.httpOnly = true; break;
+                case "secure": opts.secure = true; break;
+                case "samesite": opts.sameSite = v.toLowerCase(); break;
+            }
+        }
+        store.set(name, value, opts);
+    }
+}
 
 export async function signUpAction(
     prevState: AuthState,
     formData: FormData
 ): Promise<AuthState> {
     const name = (formData.get("name") as string)?.trim();
-    const email = (formData.get("email") as string)
-        ?.trim()
-        .toLowerCase();
+    const email = (formData.get("email") as string)?.trim().toLowerCase();
     const password = formData.get("password") as string;
     const role = (formData.get("role") as string) ?? "candidate";
 
     const allowedRoles = ["candidate", "company"] as const;
-    type AllowedRole = typeof allowedRoles[number];
+    type AllowedRole = (typeof allowedRoles)[number];
 
     if (!name || !email || !password) {
         return { error: "All fields are required." };
@@ -40,16 +69,16 @@ export async function signUpAction(
                 name,
                 email,
                 password,
-                callbackURL: "/sign-in"
+                callbackURL: "/sign-in",
             },
             headers: await headers(),
         });
 
         if (result?.user?.id) {
-            await pool.query(
-                `UPDATE "user" SET role = $1 WHERE id = $2`,
-                [role, result.user.id]
-            );
+            await pool.query(`UPDATE "user" SET role = $1 WHERE id = $2`, [
+                role,
+                result.user.id,
+            ]);
 
             if (role === "candidate") {
                 try {
@@ -68,15 +97,12 @@ export async function signUpAction(
         if (error instanceof APIError) {
             if (error.status === 429) {
                 return {
-                    error:
-                        "Too many attempts. Please wait a moment and try again.",
+                    error: "Too many attempts. Please wait a moment and try again.",
                 };
             }
 
             return {
-                error:
-                    error.message ||
-                    "Registration failed. Please try again.",
+                error: error.message || "Registration failed. Please try again.",
             };
         }
 
@@ -109,30 +135,40 @@ export async function signInAction(
         body: JSON.stringify({ email, password }),
     });
 
+    const data = await res.json().catch(() => null);
+
     if (res.status === 429) {
         return { error: "Too many attempts. Please wait a moment and try again." };
     }
     if (!res.ok) {
-        return { error: "Invalid email or password." };
+        return {
+            error:
+                res.status === 403
+                    ? (data?.message ?? "Unable to sign in.")
+                    : "Invalid email or password.",
+        };
     }
 
-    const setCookie = res.headers.get("set-cookie");
-    let userId: string | undefined;
+    applySetCookies(res, await cookies());
 
-    if (setCookie) {
-        const { cookies } = await import("next/headers");
-        const cookieStore = await cookies();
-        setCookie.split(/,(?=\s*\w+=)/).forEach((c) => {
-            const [pair] = c.split(";");
-            const [key, value] = pair.split("=");
-            if (key && value) cookieStore.set(key.trim(), value.trim());
-        });
+    const userId: string | undefined = data?.user?.id;
+    if (!userId) {
+        return { error: "Something went wrong. Please try again." };
     }
 
-    const signInData = await res.json().catch(() => null);
-    userId = signInData?.user?.id;
+    let userRole = "candidate";
+    try {
+        const { rows } = await pool.query(
+            `SELECT role FROM "user" WHERE id = $1`,
+            [userId]
+        );
+        userRole = rows[0]?.role ?? "candidate";
+    } catch (err) {
+        console.error("Failed to read user role:", err);
+        return { error: "Something went wrong. Please try again." };
+    }
 
-    if (userId) {
+    if (userRole === "candidate") {
         let existingCandidate: Candidate | null;
         try {
             existingCandidate = await getCandidateByUserId(userId);
@@ -141,16 +177,14 @@ export async function signInAction(
             return { error: "Something went wrong. Please try again." };
         }
 
-        if (!existingCandidate) {
-            redirect("/onboarding");
-        }
+        if (!existingCandidate) redirect("/onboarding");
+        redirect("/profile");
     }
 
-    redirect("/profile");
+    redirect("/dashboard");
 }
 
 export async function signOutAction() {
-    const { auth } = await import("@/src/lib/auth");
     await auth.api.signOut({ headers: await headers() });
     redirect("/sign-in");
 }

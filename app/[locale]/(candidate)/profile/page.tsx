@@ -10,6 +10,7 @@ import AchievementSection from "@/src/features/candidate/components/AchievementS
 import useCandidate from "@/src/features/candidate/useCandidate";
 import LanguageSection from "@/src/features/candidate/components/LanguageSection";
 import ReferenceSection from "@/src/features/candidate/components/ReferenceSection";
+import SocialMediaSection from "@/src/features/candidate/components/SocialMediaSection";
 
 export default function ProfilePage() {
     const { data: session } = authClient.useSession();
@@ -27,40 +28,20 @@ export default function ProfilePage() {
                     <ProfileAvatarUpload />
                     <PersonalInformationSection userId={userId} />
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-26">
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <WorkExperienceSection candidateId={candidateId} />
-                        </section>
+                <div className="flex flex-col gap-y-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12 xl:gap-x-16">
+
+                    <div className="contents lg:block lg:col-span-6 lg:space-y-6">
+                        <section className="order-1"><WorkExperienceSection candidateId={candidateId} /></section>
+                        <section className="order-3"><SkillSection /></section>
+                        <section className="order-5"><LanguageSection /></section>
+                        <section className="order-7"><SocialMediaSection /></section>
                     </div>
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <EducationSection />
-                        </section>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-26">
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <SkillSection />
-                        </section>
-                    </div>
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <ReferenceSection />
-                        </section>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-26">
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <LanguageSection />
-                        </section>
-                    </div>
-                    <div className="lg:col-span-6 space-y-6">
-                        <section>
-                            <AchievementSection />
-                        </section>
+
+
+                    <div className="contents lg:block lg:col-span-6 lg:space-y-6">
+                        <section className="order-2"><EducationSection /></section>
+                        <section className="order-4"><ReferenceSection /></section>
+                        <section className="order-6"><AchievementSection /></section>
                     </div>
                 </div>
             </div>

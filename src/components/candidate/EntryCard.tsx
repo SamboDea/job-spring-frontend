@@ -5,7 +5,7 @@ import * as Yup from "yup";
 import { Button, Box } from "@mui/material";
 import { Card } from "./Card";
 import { EntryFieldConfig } from "@/src/types/dynamic-entry";
-import { renderField } from "@/src/components/seeker/renderField";
+import { renderField } from "@/src/components/candidate/renderField";
 import { SubmitButton } from "@/src/features/candidate/components/SubmitButton";
 
 interface EntryCardProps {

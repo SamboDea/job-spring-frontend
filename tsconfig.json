@@ -20,7 +20,7 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@public/*": ["./public/*"]
+      "@public/*": ["./public/*"], 
     }
   },
   "include": [

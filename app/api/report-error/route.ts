@@ -24,6 +24,7 @@ export async function POST(req: Request) {
     const source = String(body.source ?? "unknown").slice(0, 100);
     const stack = String(body.stack ?? "").slice(0, 1500);
     const url = String(body.url ?? "").slice(0, 300);
+    const user = body.user as { name?: string; email?: string } | null;
 
     // don't spam the same error
     const key = `${source}|${message}`;
@@ -33,12 +34,20 @@ export async function POST(req: Request) {
     }
     recent.set(key, now);
 
+    const is404 = source === "next-router-404";
+    const icon = is404 ? "🔍" : "🚨";
+
+    const userLine = user?.name || user?.email
+        ? `👤 ${esc(user.name ?? "")} ${user.email ? `&lt;${esc(user.email)}&gt;` : ""}\n`
+        : `👤 <i>Guest</i>\n`;
+
     const text =
-        `🚨 <b>${esc(source)}</b>\n` +
+        `${icon} <b>${esc(source)}</b>\n` +
         `<b>${esc(message)}</b>\n` +
         (url ? `📍 ${esc(url)}\n` : "") +
+        userLine +
         `🕒 ${new Date().toISOString()}\n` +
-        (stack ? `<pre>${esc(stack)}</pre>` : "");
+        (stack && !is404 ? `\n<pre>${esc(stack)}</pre>` : "");
 
     const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
         method: "POST",

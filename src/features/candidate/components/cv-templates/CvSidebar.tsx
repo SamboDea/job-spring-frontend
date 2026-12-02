@@ -81,7 +81,6 @@ export default function CvSidebar({ data }: { data: CvData }) {
     return (
         <Document title={`${data.fullName} - CV`} author={data.fullName}>
             <Page size="A4" style={s.page}>
-                {/* fixed so the dark column repeats on every page */}
                 <View style={s.sidebarBg} fixed />
 
                 <View style={s.layout}>

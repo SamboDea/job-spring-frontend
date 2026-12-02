@@ -17,6 +17,13 @@ import { authClient } from "@/src/lib/auth-client";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import Swal from "sweetalert2";
 import { Divider } from "@mui/material";
+import provinces from "@/src/data/cambodia-provinces.json";
+import khans from "@/src/data/phnom-penh-khans.json";
+import countries from "@/src/data/countries.json";
+
+const provinceOptions = provinces.map((p) => p.name);
+const khanOptions = khans.map((k) => k.name);
+const country = countries.map((c) => c.name);
 
 interface PersonalInformationSectionProps {
     userId: string | undefined;
@@ -27,7 +34,9 @@ export function PersonalInformationSection({
 }: PersonalInformationSectionProps) {
     const t = useTranslations("PersonalInfo");
     const { data: session, isPending } = authClient.useSession();
-
+    const provinceOptions = provinces.map((p) => p.name);
+    const khanOptions = khans.map((k) => k.name);
+    const countryOptions = countries.map((c) => c.name);
     const [mounted, setMounted] = useState(false);
     useEffect(() => {
         setMounted(true);
@@ -138,18 +147,13 @@ export function PersonalInformationSection({
                             <AutocompleteFormField
                                 name="country"
                                 label="Country"
-                                options={["Cambodia", "Thailand", "Vietnam"]}
+                                options={countryOptions}
                                 multiple={false}
                             />
                             <AutocompleteFormField
                                 name="city"
                                 label="City"
-                                options={[
-                                    "Phnom Penh",
-                                    "Siem Reap",
-                                    "Sihanoukville",
-                                    "Battambang",
-                                ]}
+                                options={provinceOptions}
                                 multiple={false}
                             />
 
@@ -172,26 +176,6 @@ export function PersonalInformationSection({
                                 name="address"
                                 label="Address"
                                 placeholder="e.g. 123 Main St"
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <TextFormField
-                                name="githubUsername"
-                                label="Github"
-                                placeholder="e.g. github/username"
-                            />
-
-                            <TextFormField
-                                name="linkedinUsername"
-                                label="Linkedin"
-                                placeholder="e.g. linkedin/username"
-                            />
-
-                            <TextFormField
-                                name="portfolio"
-                                label="Portfolio"
-                                placeholder="e.g. portfolio.com"
                             />
                         </div>
 
