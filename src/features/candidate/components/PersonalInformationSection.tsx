@@ -8,7 +8,7 @@ import {
 } from "@/src/components/common/AppFormField";
 
 import { useTranslations } from "next-intl";
-import { Formik, Form } from "formik";
+import { Formik, Form, useFormikContext } from "formik";
 import { useEffect, useMemo, useState } from "react";
 import useCandidate from "@/src/features/candidate/useCandidate";
 import { personalInfoValidationSchema } from "@/src/features/candidate/personal-information/validation";
@@ -20,6 +20,9 @@ import { Divider } from "@mui/material";
 import provinces from "@/src/data/cambodia-provinces.json";
 import khans from "@/src/data/phnom-penh-khans.json";
 import countries from "@/src/data/countries.json";
+import { useAppDispatch, useAppSelector } from "@/src/redux/hooks";
+import { clearPersonal } from "@/src/features/candidate/cvImport/slice";
+import { matchOption } from "@/src/features/candidate/cvImport/normalize";
 
 const provinceOptions = provinces.map((p) => p.name);
 const khanOptions = khans.map((k) => k.name);
@@ -27,6 +30,46 @@ const country = countries.map((c) => c.name);
 
 interface PersonalInformationSectionProps {
     userId: string | undefined;
+}
+
+// Fills EMPTY fields from the imported CV. Never overwrites saved data, never touches email.
+// The user still has to click Save.
+function CvPrefill() {
+    const { values, setValues } = useFormikContext<Record<string, any>>();
+    const dispatch = useAppDispatch();
+    const p = useAppSelector((s) => s.cvImport.draft?.personalInformation);
+
+    useEffect(() => {
+        if (!p) return;
+
+        const gender = ["Male", "Female"].find(
+            (g) => g.toLowerCase() === (p.gender ?? "").toLowerCase()
+        );
+        const city = matchOption(provinceOptions, p.location);
+
+        setValues({
+            ...values,
+            name: values.name || p.name,
+            contactNumber: values.contactNumber || p.contactNumber,
+            gender: values.gender || gender || "",
+            dateOfBirth: values.dateOfBirth || p.dateOfBirth || "",
+            city: values.city || city || "",
+        });
+
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "info",
+            title: "Details filled from your CV. Review and click Save.",
+            showConfirmButton: false,
+            timer: 3500,
+        });
+
+        dispatch(clearPersonal());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [p]);
+
+    return null;
 }
 
 export function PersonalInformationSection({
@@ -112,6 +155,7 @@ export function PersonalInformationSection({
                 }}
             >
                 <Form>
+                    <CvPrefill />
                     <div className="space-y-6 mt-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <TextFormField

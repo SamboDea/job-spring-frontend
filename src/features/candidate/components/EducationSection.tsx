@@ -12,6 +12,10 @@ import useEducationLevel from "../educattion-level/useEducationLevel";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import useMajor from "../major/useMajor";
 import useCountry from "../../country/useConutry";
+import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
+import type { DraftEducation } from "@/src/features/candidate/cvImport/type";
+import { matchOption } from "@/src/features/candidate/cvImport/normalize";
 
 const CITY_OPTIONS = ["Phnom Penh", "Siem Reap", "Sihanoukville", "Banteay Meanchey"];
 
@@ -25,6 +29,9 @@ const emptyValues = {
     endDate: null as string | null,
     isCurrent: false,
 };
+
+const keyOf = (e: { institution?: string; startDate?: string }) =>
+    `${e.institution}|${String(e.startDate ?? "").slice(0, 10)}`.toLowerCase().trim();
 
 export default function EducationSection() {
     const { current } = useCandidate();
@@ -122,9 +129,55 @@ export default function EducationSection() {
         educationLevel: item.educationLevelName ?? "",
     }));
 
+    // ---------- CV import ----------
+    const existingKeys = new Set(list.map(keyOf));
+
+    // "Master's Degree" (from the CV) -> id of the matching level in your list
+    const levelIdOf = (label: string): number | undefined => {
+        const match = matchOption(educationLevelOptions, label);
+        return match ? labelToId[match] : undefined;
+    };
+
+    const isInvalid = (i: DraftEducation) =>
+        !i.institution || !i.startDate || !levelIdOf(i.educationLevel);
+
+    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftEducation>(
+        "educations",
+        async (item) => {
+            const educationLevelId = levelIdOf(item.educationLevel);
+            if (!educationLevelId) throw new Error(`Education level "${item.educationLevel}" not found`);
+            const { educationLevel, ...rest } = item;
+            await createEducation({
+                ...rest,
+                educationLevelId,
+                candidateId,
+            } as EducationPayload);
+        },
+        (item) => existingKeys.has(keyOf(item)),
+    );
+
     return (
         <div>
             <LoadingOverlay show={loading} />
+
+            <ImportedItemsPanel
+                items={items}
+                getTitle={(i) => i.institution}
+                getSubtitle={(i) =>
+                    [i.educationLevel, i.majorName].filter(Boolean).join(" · ") +
+                    ` · ${i.startDate} – ${i.isCurrent ? "Present" : i.endDate ?? ""}`
+                }
+                isDuplicate={(i) => existingKeys.has(keyOf(i))}
+                isInvalid={isInvalid}
+                invalidText="Education level or date not matched. Add it manually below."
+                disabled={!candidateId}
+                busy={busy}
+                error={error}
+                onAdd={acceptOne}
+                onAddAll={acceptAll}
+                onDismiss={dismiss}
+            />
+
             <DynamicEntrySection
                 title="Education"
                 entries={entries}

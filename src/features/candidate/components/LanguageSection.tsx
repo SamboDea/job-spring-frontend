@@ -9,6 +9,10 @@ import useLanguage from "@/src/features/candidate/languages/useLanguage";
 import useLanguageLevel from "@/src/features/candidate/languageLevel/useLanguageLevel";
 import useCandidate from "../useCandidate";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
+import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
+import type { DraftLanguage } from "@/src/features/candidate/cvImport/type";
+import { matchOption } from "@/src/features/candidate/cvImport/normalize";
 
 const LANGUAGE_OPTIONS = [
     "Khmer", "English", "Chinese (Mandarin)", "Thai", "Vietnamese", "Japanese",
@@ -94,9 +98,52 @@ export default function LanguageSection() {
         };
     };
 
+    // ---------- CV import ----------
+    const levelIdOf = (label: string) => {
+        const match = matchOption(levelOptions, label);
+        return match ? levelLabelToId[match] : undefined;
+    };
+
+    const isInvalid = (i: DraftLanguage) => !i.languageName || !levelIdOf(i.proficiencyLevel);
+
+    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftLanguage>(
+        "languages",
+        async (item) => {
+            if (!candidateId) throw new Error("Candidate not ready");
+            const languageLevelId = levelIdOf(item.proficiencyLevel);
+            if (!languageLevelId) throw new Error(`Level "${item.proficiencyLevel}" not found`);
+            const res = await createLanguage({
+                candidateId,
+                languageName: item.languageName.trim(),
+                languageLevelId,
+            });
+            if (!res) throw new Error(`Could not add ${item.languageName}`);
+        },
+        (item) => isDuplicate(item.languageName),
+        async () => {
+            if (candidateId) await getLanguageByCandidateId(candidateId);
+        },
+    );
+
     return (
         <div>
             <LoadingOverlay show={loading} />
+
+            <ImportedItemsPanel
+                items={items}
+                getTitle={(i) => i.languageName}
+                getSubtitle={(i) => i.proficiencyLevel}
+                isDuplicate={(i) => isDuplicate(i.languageName)}
+                isInvalid={isInvalid}
+                invalidText="Level not matched. Add it manually below."
+                disabled={!candidateId}
+                busy={busy}
+                error={error}
+                onAdd={acceptOne}
+                onAddAll={acceptAll}
+                onDismiss={dismiss}
+            />
+
             <DynamicEntrySection
                 title="Languages"
                 entries={entries}

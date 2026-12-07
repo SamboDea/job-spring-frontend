@@ -9,6 +9,9 @@ import { ReferencePayload } from "@/src/features/candidate/reference/types";
 import useCandidate from "../useCandidate";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import useUser from "../../users/useUser";
+import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
+import type { DraftReference } from "@/src/features/candidate/cvImport/type";
 
 const emptyValues = {
     fullName: "",
@@ -36,6 +39,9 @@ const fields: EntryFieldConfig[] = [
     { name: "email", label: "Email", type: "email", gridSpan: 1 },
     { name: "phoneNumber", label: "Phone Number", type: "text", gridSpan: 1 },
 ];
+
+const keyOf = (r: { fullName?: string; email?: string }) =>
+    `${r.fullName}|${r.email}`.toLowerCase().trim();
 
 export default function ReferenceSection() {
     const { user } = useUser();
@@ -79,9 +85,49 @@ export default function ReferenceSection() {
         id: item.referenceId,
     }));
 
+    // ---------- CV import ----------
+    const existingKeys = new Set(safeList.map(keyOf));
+
+    // Same rules as the form: every field is required
+    const isInvalid = (r: DraftReference) => !validationSchema.isValidSync(r);
+
+    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftReference>(
+        "references",
+        async (item) => {
+            if (!candidateId) throw new Error("Candidate not ready");
+            await createReference(candidateId, {
+                ...item,
+                candidateId,
+                createdBy: user?.name ?? "",
+            } as ReferencePayload);
+        },
+        (item) => existingKeys.has(keyOf(item)),
+        reload,
+    );
+
     return (
         <div>
             <LoadingOverlay show={loading} />
+
+            <ImportedItemsPanel
+                items={items}
+                getTitle={(i) => i.fullName}
+                getSubtitle={(i) =>
+                    [[i.position, i.companyName].filter(Boolean).join(" at "), i.email, i.phoneNumber]
+                        .filter(Boolean)
+                        .join(" · ")
+                }
+                isDuplicate={(i) => existingKeys.has(keyOf(i))}
+                isInvalid={isInvalid}
+                invalidText="Missing company, email or phone. Add it manually below."
+                disabled={!candidateId}
+                busy={busy}
+                error={error}
+                onAdd={acceptOne}
+                onAddAll={acceptAll}
+                onDismiss={dismiss}
+            />
+
             <DynamicEntrySection
                 title="References"
                 entries={entries}

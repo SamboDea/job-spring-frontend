@@ -14,11 +14,15 @@ import useWorkExperience from "../work-experience/useWorkExperience";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import CvDropzone from "./CvDropzone";
 import GenerateCvButton from "./GenerateCvButton";
+import { useAppDispatch } from "@/src/redux/hooks";
+import { setDraft } from "@/src/features/candidate/cvImport/slice";
+import { normalizeExtracted } from "@/src/features/candidate/cvImport/normalize";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function ProfileAvatarUpload() {
     const { user, avatarUploading, uploadAvatar, handleUpdateProfile } = useUser();
+    const dispatch = useAppDispatch();
     const { current } = useCandidate();
     const { list } = useWorkExperience();
 
@@ -147,7 +151,10 @@ export default function ProfileAvatarUpload() {
                         </div>
 
                         <div className="flex w-full md:w-auto shrink-0 gap-2">
-                            <CvDropzone />
+                            <CvDropzone onExtracted={(data) => {
+                                console.log("1. onExtracted fired", data);
+                                dispatch(setDraft(normalizeExtracted(data)));
+                            }} />
                             <GenerateCvButton />
                         </div>
                     </div>

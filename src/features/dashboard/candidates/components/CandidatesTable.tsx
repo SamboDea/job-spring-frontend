@@ -3,10 +3,14 @@
 import { Button } from "@/src/components/common/Button";
 import { DataTable, type Column } from "@/src/components/tables/DataTable";
 import { StatusBadge, type BadgeTone } from "@/src/components/tables/StatusBadge";
+import { TableAvatar } from "@/src/components/tables/TableAvatar";
+import { Eye, User } from "lucide-react";
+import Link from "next/link";
 
 type Candidate = {
     id: string;
     username: string;
+    profilePicture: string;
     email: string;
     contactNumber: string;
     gender: string;
@@ -27,6 +31,16 @@ const STATUS_TONE: Record<Candidate["status"], BadgeTone> = {
 };
 
 const columns: Column<Candidate>[] = [
+    {
+        key: "profilePicture",
+        header: "Profile",
+        value: (c) => c.profilePicture,
+        cell: (c) => (
+            <div className="">
+                <TableAvatar src={c.profilePicture} name={c.username} />
+            </div>
+        ),
+    },
     {
         key: "username",
         header: "Username",
@@ -59,28 +73,28 @@ const columns: Column<Candidate>[] = [
     //         </div>
     //     ),
     // },
-    {
-        key: "experience",
-        header: "Experience",
-        sortable: true,
-        value: (c) => c.experience,
-        cell: (c) => `${c.experience} years`,
-    },
-    {
-        key: "skills",
-        header: "Skills",
-        sortable: true,
-        value: (c) => c.skills.join(", "),
-        cell: (c) => (
-            <span className="flex flex-wrap gap-1.5">
-                {c.skills.map((skill) => (skill ? (
-                    <span key={skill} className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700">
-                        {skill}
-                    </span>
-                ) : null))}
-            </span>
-        ),
-    },
+    // {
+    //     key: "experience",
+    //     header: "Experience",
+    //     sortable: true,
+    //     value: (c) => c.experience,
+    //     cell: (c) => `${c.experience} years`,
+    // },
+    // {
+    //     key: "skills",
+    //     header: "Skills",
+    //     sortable: true,
+    //     value: (c) => c.skills.join(", "),
+    //     cell: (c) => (
+    //         <span className="flex flex-wrap gap-1.5">
+    //             {c.skills.map((skill) => (skill ? (
+    //                 <span key={skill} className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700">
+    //                     {skill}
+    //                 </span>
+    //             ) : null))}
+    //         </span>
+    //     ),
+    // },
     {
         key: "appliedDate",
         header: "Applied Date",
@@ -99,12 +113,32 @@ const columns: Column<Candidate>[] = [
         sortable: true,
         value: (c) => c.status,
         cell: (c) => <StatusBadge tone={STATUS_TONE[c.status]}>{c.status}</StatusBadge>,
+    },
+    {
+        key: "actions",
+        header: "Actions",
+        cell: (c) => (
+            <div className="flex items-center  gap-2">
+                <Link
+                    href={`/candidates/${c.id}/cv`}
+                    className={"flex items-center gap-1 rounded-md px-2 py-1 text-sm transition-colors bg-[#f5f5f9] text-[#566a7f] hover:bg-[#e0e0e0]"}
+                >
+                    View CV <Eye className="h-4 w-4" />
+                </Link>
+
+                <Link
+                    href={`/candidates/${c.id}`}
+                    className={"flex items-center gap-1 rounded-md px-2 py-1 text-sm transition-colors bg-[#696cff] text-white hover:bg-[#5f61e6]"}
+                >
+                    Profile <User className="h-4 w-4" />
+                </Link>
+            </div>
+        ),
     }
 
 ]
 
 export default function CandidatesTable({ candidates }: { candidates: Candidate[] }) {
-
 
     return (
         <DataTable

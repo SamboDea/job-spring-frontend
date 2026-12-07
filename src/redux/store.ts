@@ -11,6 +11,7 @@ import languageLevelReducer from "@/src/features/candidate/languageLevel/slice"
 import achievementReducer from "@/src/features/candidate/achievement/slice"
 import languageReducer from "@/src/features/candidate/languages/slice"
 import referenceReducer from "@/src/features/candidate/reference/slice"
+import cvImportReducer from "@/src/features/candidate/cvImport/slice";
 
 export const store = configureStore({
     reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
         achievement: achievementReducer,
         language: languageReducer,
         reference: referenceReducer,
+        cvImport: cvImportReducer,
     },
 });
 

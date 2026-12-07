@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 /* ------------------------------------------------------------------ */
@@ -352,20 +353,23 @@ export function DataTable<T>({
             {/* Footer: rows per page + range + pagination */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#d9dee3] px-6 py-4 text-[0.875rem] text-[#697a8d]">
                 <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2">
+                    <label className="flex items-center gap-3">
                         Rows per page
-                        <select
-                            value={pageSize}
-                            onChange={(e) => {
-                                setPageSize(Number(e.target.value));
-                                setPage(1);
-                            }}
-                            className="h-8 rounded-md border border-[#d9dee3] bg-white px-2 focus:border-[#696cff] focus:outline-none"
-                        >
-                            {pageSizeOptions.map((n) => (
-                                <option key={n} value={n}>{n}</option>
-                            ))}
-                        </select>
+                        <div className="relative">
+                            <select
+                                value={pageSize}
+                                onChange={(e) => {
+                                    setPageSize(Number(e.target.value));
+                                    setPage(1);
+                                }}
+                                className="h-8 w-14 appearance-none rounded-md border border-[#d9dee3] bg-white pl-2 pr-7 focus:border-[#696cff] focus:outline-none"
+                            >
+                                {pageSizeOptions.map((n) => (
+                                    <option key={n} value={n}>{n}</option>
+                                ))}
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[#566a7f]" />
+                        </div>
                     </label>
                     <span>
                         {showingFrom}–{showingTo} of {sorted.length}

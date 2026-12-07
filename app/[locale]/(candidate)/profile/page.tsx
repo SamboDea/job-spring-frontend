@@ -10,7 +10,6 @@ import AchievementSection from "@/src/features/candidate/components/AchievementS
 import useCandidate from "@/src/features/candidate/useCandidate";
 import LanguageSection from "@/src/features/candidate/components/LanguageSection";
 import ReferenceSection from "@/src/features/candidate/components/ReferenceSection";
-import SocialMediaSection from "@/src/features/candidate/components/SocialMediaSection";
 
 export default function ProfilePage() {
     const { data: session } = authClient.useSession();
@@ -34,7 +33,6 @@ export default function ProfilePage() {
                         <section className="order-1"><WorkExperienceSection candidateId={candidateId} /></section>
                         <section className="order-3"><SkillSection /></section>
                         <section className="order-5"><LanguageSection /></section>
-                        <section className="order-7"><SocialMediaSection /></section>
                     </div>
 
 

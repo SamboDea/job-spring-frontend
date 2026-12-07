@@ -3,6 +3,7 @@
 import { Button } from "@/src/components/common/Button";
 import { DataTable, type Column } from "@/src/components/tables/DataTable";
 import { StatusBadge, type BadgeTone } from "@/src/components/tables/StatusBadge";
+import Link from "next/link";
 
 type Job = {
     id: string;
@@ -34,20 +35,20 @@ const columns: Column<Job>[] = [
         ),
     },
     { key: "location", header: "Location", sortable: true, value: (j) => j.location },
-    {
-        key: "status",
-        header: "Status",
-        sortable: true,
-        value: (j) => j.status,
-        cell: (j) => <StatusBadge tone={STATUS_TONE[j.status]}>{j.status}</StatusBadge>,
-    },
-    { key: "applicants", header: "Applicants", sortable: true, align: "right", value: (j) => j.applicants },
+    { key: "applicants", header: "Applicants", sortable: true, align: "center", value: (j) => j.applicants },
     {
         key: "postedAt",
         header: "Posted",
         sortable: true,
         value: (j) => j.postedAt,
         cell: (j) => j.postedAt.toLocaleDateString("en-GB"),
+    },
+    {
+        key: "status",
+        header: "Status",
+        sortable: true,
+        value: (j) => j.status,
+        cell: (j) => <StatusBadge tone={STATUS_TONE[j.status]}>{j.status}</StatusBadge>,
     },
 ];
 
@@ -67,12 +68,12 @@ export function JobsTable({ jobs, loading }: { jobs: Job[]; loading?: boolean })
             onSelectionChange={(rows) => console.log("selected", rows)}
             searchPlaceholder="Search jobs"
             toolbar={
-                <button
-                    type="button"
-                    className="h-10 rounded-md bg-[#696cff] px-5 text-[0.9375rem] font-medium text-white shadow-[0_2px_4px_0_rgba(105,108,255,0.4)] hover:bg-[#5f61e6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#696cff]"
+                <Link
+                    href="/jobs/create"
+                    className="inline-flex h-10 items-center justify-center rounded-md bg-[#696cff] px-5 text-[0.9375rem] font-medium text-white shadow-[0_2px_4px_0_rgba(105,108,255,0.4)] transition-colors hover:bg-[#5f61e6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#696cff]"
                 >
                     Add job
-                </button>
+                </Link>
             }
             rowActions={(u) => (
                 <div className="flex justify-end gap-1">
