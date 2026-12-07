@@ -36,7 +36,6 @@ export default function useExtractCv() {
     try {
       const res = await ReqExtractCV(file, controller.signal, setProgress);
 
-      // Keep the bar visible even when the backend answers instantly
       const remaining = MIN_VISIBLE_MS - (Date.now() - startedAt);
       if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
       if (controller.signal.aborted) return null;

@@ -35,7 +35,6 @@ export default function ProfilePage() {
                         <section className="order-5"><LanguageSection /></section>
                     </div>
 
-
                     <div className="contents lg:block lg:col-span-6 lg:space-y-6">
                         <section className="order-2"><EducationSection /></section>
                         <section className="order-4"><ReferenceSection /></section>
