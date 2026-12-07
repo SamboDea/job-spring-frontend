@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Angkor&family=Battambang:wght@100;300;400;700;900&...');
+@import "tailwindcss";
+@import "./website.css";
+
+@theme {
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-serif: var(--font-geist-serif), serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-battambang: "Battambang", sans-serif;
+}
+
+
+.js-swal-popup {
+  border-radius: 1.25rem !important;
+  padding: 1.75rem !important;
+}
+
+.js-swal-popup-success {
+  border-top: 4px solid #71dd37;
+}
+
+.js-swal-popup-error {
+  border-top: 4px solid #ef4444;
+}
+
+.js-swal-logo {
+  margin: 0 auto 0.75rem auto !important;
+  object-fit: contain;
+}
+
+.js-swal-title {
+  font-family: var(--font-sora, Sora, sans-serif) !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: #1f2937 !important;
+}
+
+.js-swal-text {
+  font-size: 0.875rem !important;
+  color: #6b7280 !important;
+}
+
+.js-swal-confirm {
+  padding: 0.6rem 1.5rem !important;
+  border-radius: 0.75rem !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  background-color: #71dd37 !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+}
+
+.js-swal-cancel {
+  padding: 0.6rem 1.5rem !important;
+  border-radius: 0.75rem !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  margin-right: 0.5rem !important;
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+}
+
+.css-w9000y-MuiCardContent-root:last-child {
+  padding-bottom: 0px !important;
+}

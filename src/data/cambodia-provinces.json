@@ -1,0 +1,202 @@
+[
+    {
+        "code": "KH-01",
+        "name": "Banteay Meanchey",
+        "nameKm": "បន្ទាយមានជ័យ",
+        "cities": [
+            "Serei Saophoan",
+            "Poipet"
+        ]
+    },
+    {
+        "code": "KH-02",
+        "name": "Battambang",
+        "nameKm": "បាត់ដំបង",
+        "cities": [
+            "Battambang"
+        ]
+    },
+    {
+        "code": "KH-03",
+        "name": "Kampong Cham",
+        "nameKm": "កំពង់ចាម",
+        "cities": [
+            "Kampong Cham"
+        ]
+    },
+    {
+        "code": "KH-04",
+        "name": "Kampong Chhnang",
+        "nameKm": "កំពង់ឆ្នាំង",
+        "cities": [
+            "Kampong Chhnang"
+        ]
+    },
+    {
+        "code": "KH-05",
+        "name": "Kampong Speu",
+        "nameKm": "កំពង់ស្ពឺ",
+        "cities": [
+            "Chbar Mon"
+        ]
+    },
+    {
+        "code": "KH-06",
+        "name": "Kampong Thom",
+        "nameKm": "កំពង់ធំ",
+        "cities": [
+            "Stung Saen"
+        ]
+    },
+    {
+        "code": "KH-07",
+        "name": "Kampot",
+        "nameKm": "កំពត",
+        "cities": [
+            "Kampot"
+        ]
+    },
+    {
+        "code": "KH-08",
+        "name": "Kandal",
+        "nameKm": "កណ្ដាល",
+        "cities": [
+            "Ta Khmau"
+        ]
+    },
+    {
+        "code": "KH-09",
+        "name": "Koh Kong",
+        "nameKm": "កោះកុង",
+        "cities": [
+            "Khemarak Phoumin"
+        ]
+    },
+    {
+        "code": "KH-10",
+        "name": "Kratie",
+        "nameKm": "ក្រចេះ",
+        "cities": [
+            "Kratie"
+        ]
+    },
+    {
+        "code": "KH-11",
+        "name": "Mondulkiri",
+        "nameKm": "មណ្ឌលគិរី",
+        "cities": [
+            "Saen Monourom"
+        ]
+    },
+    {
+        "code": "KH-12",
+        "name": "Phnom Penh",
+        "nameKm": "ភ្នំពេញ",
+        "cities": []
+    },
+    {
+        "code": "KH-13",
+        "name": "Preah Vihear",
+        "nameKm": "ព្រះវិហារ",
+        "cities": [
+            "Preah Vihear"
+        ]
+    },
+    {
+        "code": "KH-14",
+        "name": "Prey Veng",
+        "nameKm": "ព្រៃវែង",
+        "cities": [
+            "Prey Veng"
+        ]
+    },
+    {
+        "code": "KH-15",
+        "name": "Pursat",
+        "nameKm": "ពោធិ៍សាត់",
+        "cities": [
+            "Pursat"
+        ]
+    },
+    {
+        "code": "KH-16",
+        "name": "Ratanakiri",
+        "nameKm": "រតនគិរី",
+        "cities": [
+            "Banlung"
+        ]
+    },
+    {
+        "code": "KH-17",
+        "name": "Siem Reap",
+        "nameKm": "សៀមរាប",
+        "cities": [
+            "Siem Reap"
+        ]
+    },
+    {
+        "code": "KH-18",
+        "name": "Preah Sihanouk",
+        "nameKm": "ព្រះសីហនុ",
+        "cities": [
+            "Sihanoukville"
+        ]
+    },
+    {
+        "code": "KH-19",
+        "name": "Stung Treng",
+        "nameKm": "ស្ទឹងត្រែង",
+        "cities": [
+            "Stung Treng"
+        ]
+    },
+    {
+        "code": "KH-20",
+        "name": "Svay Rieng",
+        "nameKm": "ស្វាយរៀង",
+        "cities": [
+            "Svay Rieng",
+            "Bavet"
+        ]
+    },
+    {
+        "code": "KH-21",
+        "name": "Takeo",
+        "nameKm": "តាកែវ",
+        "cities": [
+            "Doun Kaev"
+        ]
+    },
+    {
+        "code": "KH-22",
+        "name": "Oddar Meanchey",
+        "nameKm": "ឧត្តរមានជ័យ",
+        "cities": [
+            "Samraong"
+        ]
+    },
+    {
+        "code": "KH-23",
+        "name": "Kep",
+        "nameKm": "កែប",
+        "cities": [
+            "Kep"
+        ]
+    },
+    {
+        "code": "KH-24",
+        "name": "Pailin",
+        "nameKm": "ប៉ៃលិន",
+        "cities": [
+            "Pailin"
+        ]
+    },
+    {
+        "code": "KH-25",
+        "name": "Tboung Khmum",
+        "nameKm": "ត្បូងឃ្មុំ",
+        "cities": [
+            "Suong"
+        ]
+    }
+]
