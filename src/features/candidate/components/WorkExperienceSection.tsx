@@ -9,9 +9,11 @@ import useCandidate from "../useCandidate";
 import useUser from "../../users/useUser";
 import { validationSchema } from "../work-experience/validation";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
+import Country from "@/src/data/countries.json";
+import City from "@/src/data/phnom-penh-khans.json";
 
-const COUNTRY_OPTIONS = ["Cambodia", "Kampuchea", "United States", "Singapore"];
-const CITY_OPTIONS = ["Phnom Penh", "Siem Reap", "Sihanoukville", "Banteay Meanchey"];
+const COUNTRY_OPTIONS = Country.map((c) => c.name);
+const CITY_OPTIONS = City.map((c) => c.name);
 
 const fields: EntryFieldConfig[] = [
     { name: "jobTitle", label: "Job Title", type: "text", gridSpan: 1 },

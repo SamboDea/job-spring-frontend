@@ -11,9 +11,11 @@ import { validationSchema } from "@/src/features/candidate/education/validation"
 import useEducationLevel from "../educattion-level/useEducationLevel";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import useMajor from "../major/useMajor";
-import useCountry from "../../country/useConutry";
+import Country from "@/src/data/countries.json";
+import City from "@/src/data/phnom-penh-khans.json";
 
-const CITY_OPTIONS = ["Phnom Penh", "Siem Reap", "Sihanoukville", "Banteay Meanchey"];
+const COUNTRY_OPTIONS = Country.map((c) => c.name);
+const CITY_OPTIONS = City.map((c) => c.name);
 
 const emptyValues = {
     institution: "",
@@ -29,14 +31,12 @@ const emptyValues = {
 export default function EducationSection() {
     const { current } = useCandidate();
     const { list: majorList, getMajorList } = useMajor();
-    const { list: countryList, getCountry } = useCountry();
     const candidateId = current?.candidateId;
     const { list: eduLevelList, getEducationLevels } = useEducationLevel();
 
     useEffect(() => {
         getEducationLevels().catch(() => { });
         getMajorList().catch(() => { });
-        getCountry().catch(() => { });
     }, []);
 
     const educationLevelOptions = useMemo(
@@ -52,11 +52,6 @@ export default function EducationSection() {
     const labelToId = useMemo(
         () => Object.fromEntries(eduLevelList.map((lvl) => [lvl.name, lvl.educationLevelId])),
         [eduLevelList]
-    );
-
-    const countryOptions = useMemo(
-        () => countryList.map((c) => c.name),
-        [countryList]
     );
 
     const fields: EntryFieldConfig[] = [
@@ -79,7 +74,7 @@ export default function EducationSection() {
             name: "country",
             label: "Country",
             type: "autocomplete",
-            options: countryOptions,
+            options: COUNTRY_OPTIONS,
             gridSpan: 1,
         },
         {
@@ -87,7 +82,7 @@ export default function EducationSection() {
             label: "City",
             type: "autocomplete",
             options: CITY_OPTIONS,
-            freeSolo: true, // user can override the capital with any city
+            freeSolo: true,
             gridSpan: 1,
         },
         { name: "startDate", label: "Start Date", type: "date", gridSpan: 1 },
