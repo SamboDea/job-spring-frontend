@@ -151,7 +151,7 @@ export const auth = betterAuth({
       const returned = ctx.context.returned;
 
       if (isAPIError(returned)) {
-        if (returned.statusCode !== 401) return; // only wrong credentials
+        if (returned.statusCode !== 401) return;
 
         const attempts = (user.failedAttempts ?? 0) + 1;
         await ctx.context.internalAdapter.updateUser(user.id, {

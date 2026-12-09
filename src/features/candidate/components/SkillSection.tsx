@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Formik, Form } from "formik";
 import { Box, Stack, Typography, Button, Chip, CircularProgress } from "@mui/material";
-import Swal from "sweetalert2";
 import { AutocompleteFormField } from "@/src/components/common/AppFormField";
 import useSkill from "../skills/useSkill";
 import useCandidate from "../useCandidate";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
+import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
+import type { DraftSkill } from "@/src/features/candidate/cvImport/type";
 
 interface SkillFormValues {
     skills: string[];
@@ -48,6 +50,23 @@ export default function SkillSection() {
 
     const initialValues: SkillFormValues = { skills: candidateSkills };
 
+    // ---------- CV import ----------
+    const existingSkills = new Set(candidateSkills.map(normalize));
+    const isDup = (s: DraftSkill) => existingSkills.has(normalize(s.skillName));
+
+    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftSkill>(
+        "skills",
+        async (item) => {
+            if (!candidateId) throw new Error("Candidate not ready");
+            const res = await createSkill({ skillName: item.skillName.trim(), createdBy: candidateId });
+            if (!res) throw new Error(`Could not add ${item.skillName}`);
+        },
+        isDup,
+        async () => {
+            if (candidateId) await getCandidateSkills(candidateId);
+        },
+    );
+
     const handleSubmit = async (values: SkillFormValues) => {
         if (!candidateId || savingRef.current) return;
 
@@ -79,9 +98,6 @@ export default function SkillSection() {
 
             await getCandidateSkills(candidateId);
             if (!failed) {
-                if (removed.length || added.length) {
-                    < LoadingOverlay show={loading} />
-                }
                 setEditing(false);
             }
         } finally {
@@ -92,6 +108,21 @@ export default function SkillSection() {
 
     return (
         <Box>
+            <LoadingOverlay show={saving} />
+
+            <ImportedItemsPanel
+                title="Skills imported from your CV"
+                items={items}
+                getTitle={(i) => i.skillName}
+                isDuplicate={isDup}
+                disabled={!candidateId}
+                busy={busy}
+                error={error}
+                onAdd={acceptOne}
+                onAddAll={acceptAll}
+                onDismiss={dismiss}
+            />
+
             <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
                 {({ values, resetForm, submitForm }) => (
                     <Form>

@@ -8,7 +8,6 @@ export const authClient = createAuthClient({
 
 export const { signIn, signOut, signUp, useSession } = authClient;
 
-// --- Email verification & Password management ---
 export const sendVerificationEmail = authClient.sendVerificationEmail;
 export const requestPasswordReset = authClient.requestPasswordReset;
 export const confirmPasswordReset = authClient.resetPassword;

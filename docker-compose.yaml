@@ -17,34 +17,5 @@ services:
       timeout: 5s
       retries: 10
 
-  web:
-    build: .
-    container_name: jobspring-web
-    depends_on:
-      postgres:
-        condition: service_healthy
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
-      SPRING_API_URL: http://host.docker.internal:9090
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "3000:3000"
-    develop:
-      watch:
-        - action: sync
-          path: ./
-          target: /app
-          ignore:
-            - node_modules/
-            - .next/
-            - .env
-        - action: rebuild
-          path: package.json
-
 volumes:
   postgres_data:
-    external: true
-    name: postgre_postgres_data

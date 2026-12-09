@@ -1,0 +1,38 @@
+[
+    {
+        "code": "LV-01",
+        "name": "Beginner",
+        "nameKm": "កម្រិតដំបូង",
+        "description": "Knows a few basic words and phrases"
+    },
+    {
+        "code": "LV-02",
+        "name": "Elementary",
+        "nameKm": "កម្រិតបឋម",
+        "description": "Can handle simple everyday conversations"
+    },
+    {
+        "code": "LV-03",
+        "name": "Intermediate",
+        "nameKm": "កម្រិតមធ្យម",
+        "description": "Can communicate on familiar topics at work and in daily life"
+    },
+    {
+        "code": "LV-04",
+        "name": "Advanced",
+        "nameKm": "កម្រិតខ្ពស់",
+        "description": "Can use the language confidently in most professional situations"
+    },
+    {
+        "code": "LV-05",
+        "name": "Fluent",
+        "nameKm": "ស្ទាត់ជំនាញ",
+        "description": "Speaks, reads and writes with ease and accuracy"
+    },
+    {
+        "code": "LV-06",
+        "name": "Native",
+        "nameKm": "ភាសាកំណើត",
+        "description": "Mother tongue or equivalent to a native speaker"
+    }
+]

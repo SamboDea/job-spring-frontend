@@ -5,28 +5,32 @@ import workExperienceReducer from "@/src/features/candidate/work-experience/slic
 import educationReducer from "@/src/features/candidate/education/slice";
 import educationLevelReducer from "@/src/features/candidate/educattion-level/slice";
 import majorReducer from "@/src/features/candidate/major/slice";
-import countryReducer from "@/src/features/country/slice"
-import skillReducer from "@/src/features/candidate/skills/slice"
-import languageLevelReducer from "@/src/features/candidate/languageLevel/slice"
-import achievementReducer from "@/src/features/candidate/achievement/slice"
-import languageReducer from "@/src/features/candidate/languages/slice"
-import referenceReducer from "@/src/features/candidate/reference/slice"
+import countryReducer from "@/src/features/country/slice";
+import skillReducer from "@/src/features/candidate/skills/slice";
+import languageLevelReducer from "@/src/features/candidate/languageLevel/slice";
+import achievementReducer from "@/src/features/candidate/achievement/slice";
+import languageReducer from "@/src/features/candidate/languages/slice";
+import referenceReducer from "@/src/features/candidate/reference/slice";
+import cvImportReducer from "@/src/features/candidate/cvImport/slice";
+import extractCvReducer from "@/src/features/candidate/extract-cv/slice";
 
 export const store = configureStore({
-    reducer: {
-        candidate: candidateReducer,
-        user: userReducer,
-        workExperience: workExperienceReducer,
-        education: educationReducer,
-        educationLevel: educationLevelReducer,
-        major: majorReducer,
-        country: countryReducer,
-        skill: skillReducer,
-        languageLevel: languageLevelReducer,
-        achievement: achievementReducer,
-        language: languageReducer,
-        reference: referenceReducer,
-    },
+  reducer: {
+    candidate: candidateReducer,
+    user: userReducer,
+    workExperience: workExperienceReducer,
+    education: educationReducer,
+    educationLevel: educationLevelReducer,
+    major: majorReducer,
+    country: countryReducer,
+    skill: skillReducer,
+    languageLevel: languageLevelReducer,
+    achievement: achievementReducer,
+    language: languageReducer,
+    reference: referenceReducer,
+    cvImport: cvImportReducer,
+    extractCv: extractCvReducer,
+  },
 });
 
 export type RootState = ReturnType<typeof store.getState>;

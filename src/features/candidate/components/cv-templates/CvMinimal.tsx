@@ -51,7 +51,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function CvMinimal({ data }: { data: CvData }) {
     const contact = [data.email, data.phone, data.location].filter(Boolean).join("   /   ");
-
+    console.log("CvMinimal data:", data.profile);
     return (
         <Document title={`${data.fullName} - CV`} author={data.fullName}>
             <Page size="A4" style={s.page}>

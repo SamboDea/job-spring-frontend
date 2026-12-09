@@ -87,7 +87,7 @@ export function toLines(
   const raw = Array.isArray(value) ? value : value.split(/\r?\n/);
 
   const lines = raw
-    .map((line) => line.replace(/^\s*[-•*●▪]+\s*/, "").trim()) // strip leading bullet characters
+    .map((line) => line.replace(/^\s*[-•*●▪]+\s*/, "").trim())
     .filter(Boolean);
 
   return lines.length > 0 ? lines : undefined;
@@ -97,7 +97,7 @@ export async function imageToDataUrl(
   url?: string | null,
 ): Promise<string | undefined> {
   if (!url) return undefined;
-  if (url.startsWith("data:")) return url; // already base64, nothing to fetch
+  if (url.startsWith("data:")) return url;
 
   try {
     const res = await fetch(url, { cache: "no-store" });

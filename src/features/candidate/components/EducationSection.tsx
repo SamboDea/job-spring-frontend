@@ -11,11 +11,19 @@ import { validationSchema } from "@/src/features/candidate/education/validation"
 import useEducationLevel from "../educattion-level/useEducationLevel";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import useMajor from "../major/useMajor";
-import Country from "@/src/data/countries.json";
-import City from "@/src/data/phnom-penh-khans.json";
+import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
+import type { DraftEducation } from "@/src/features/candidate/cvImport/type";
+import { matchOption } from "@/src/features/candidate/cvImport/normalize";
+import countryData from "@/src/data/countries.json";
+import provinceData from "@/src/data/cambodia-provinces.json";
+import majorData from "@/src/data/majors.json";
+import LanguageLevelData from "@/src/data/languageLevel.json";
 
-const COUNTRY_OPTIONS = Country.map((c) => c.name);
-const CITY_OPTIONS = City.map((c) => c.name);
+const countryOptions = countryData.map((c) => c.name);
+const CITY_OPTIONS = provinceData.map((c) => c.name);
+const majorOptionsJson = majorData.map((m) => m.name);
+const languageLevelOptionsJson = LanguageLevelData.map((l) => l.name);
 
 const emptyValues = {
     institution: "",
@@ -27,6 +35,9 @@ const emptyValues = {
     endDate: null as string | null,
     isCurrent: false,
 };
+
+const keyOf = (e: { institution?: string; startDate?: string }) =>
+    `${e.institution}|${String(e.startDate ?? "").slice(0, 10)}`.toLowerCase().trim();
 
 export default function EducationSection() {
     const { current } = useCandidate();
@@ -54,27 +65,28 @@ export default function EducationSection() {
         [eduLevelList]
     );
 
+
     const fields: EntryFieldConfig[] = [
         { name: "institution", label: "Institution", type: "text", gridSpan: 1 },
         {
             name: "educationLevel",
             label: "Education Level",
             type: "autocomplete",
-            options: educationLevelOptions,
+            options: educationLevelOptions.length === 0 ? languageLevelOptionsJson : educationLevelOptions,
             gridSpan: 1,
         },
         {
             name: "majorName",
             label: "Major",
             type: "autocomplete",
-            options: majorOptions,
+            options: majorOptions.length === 0 ? majorOptionsJson : majorOptions,
             gridSpan: 1,
         },
         {
             name: "country",
             label: "Country",
             type: "autocomplete",
-            options: COUNTRY_OPTIONS,
+            options: countryOptions,
             gridSpan: 1,
         },
         {
@@ -117,9 +129,55 @@ export default function EducationSection() {
         educationLevel: item.educationLevelName ?? "",
     }));
 
+    // ---------- CV import ----------
+    const existingKeys = new Set(list.map(keyOf));
+
+    // "Master's Degree" (from the CV) -> id of the matching level in your list
+    const levelIdOf = (label: string): number | undefined => {
+        const match = matchOption(educationLevelOptions, label);
+        return match ? labelToId[match] : undefined;
+    };
+
+    const isInvalid = (i: DraftEducation) =>
+        !i.institution || !i.startDate || !levelIdOf(i.educationLevel);
+
+    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftEducation>(
+        "educations",
+        async (item) => {
+            const educationLevelId = levelIdOf(item.educationLevel);
+            if (!educationLevelId) throw new Error(`Education level "${item.educationLevel}" not found`);
+            const { educationLevel, ...rest } = item;
+            await createEducation({
+                ...rest,
+                educationLevelId,
+                candidateId,
+            } as EducationPayload);
+        },
+        (item) => existingKeys.has(keyOf(item)),
+    );
+
     return (
         <div>
             <LoadingOverlay show={loading} />
+
+            <ImportedItemsPanel
+                items={items}
+                getTitle={(i) => i.institution}
+                getSubtitle={(i) =>
+                    [i.educationLevel, i.majorName].filter(Boolean).join(" · ") +
+                    ` · ${i.startDate} – ${i.isCurrent ? "Present" : i.endDate ?? ""}`
+                }
+                isDuplicate={(i) => existingKeys.has(keyOf(i))}
+                isInvalid={isInvalid}
+                invalidText="Education level or date not matched. Add it manually below."
+                disabled={!candidateId}
+                busy={busy}
+                error={error}
+                onAdd={acceptOne}
+                onAddAll={acceptAll}
+                onDismiss={dismiss}
+            />
+
             <DynamicEntrySection
                 title="Education"
                 entries={entries}

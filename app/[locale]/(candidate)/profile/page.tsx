@@ -34,7 +34,7 @@ export default function ProfilePage() {
                         <section className="order-1"><WorkExperienceSection candidateId={candidateId} /></section>
                         <section className="order-3"><SkillSection /></section>
                         <section className="order-5"><LanguageSection /></section>
-                        <section className="order-7"><SocialMediaSection /></section>
+                        {/* <section className="order-7"><SocialMediaSection /></section> */}
                     </div>
 
 

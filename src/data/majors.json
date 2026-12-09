@@ -1,0 +1,122 @@
+[
+    {
+        "code": "MJ-01",
+        "name": "Information Technology",
+        "nameKm": "ព័ត៌មានវិទ្យា",
+        "specializations": [
+            "Web Development",
+            "Network Administration",
+            "Cybersecurity"
+        ]
+    },
+    {
+        "code": "MJ-02",
+        "name": "Computer Science",
+        "nameKm": "វិទ្យាសាស្ត្រកុំព្យូទ័រ",
+        "specializations": [
+            "Software Engineering",
+            "Data Science",
+            "Artificial Intelligence"
+        ]
+    },
+    {
+        "code": "MJ-03",
+        "name": "Business Administration",
+        "nameKm": "ការគ្រប់គ្រងពាណិជ្ជកម្ម",
+        "specializations": [
+            "Management",
+            "Entrepreneurship",
+            "Human Resources"
+        ]
+    },
+    {
+        "code": "MJ-04",
+        "name": "Accounting and Finance",
+        "nameKm": "គណនេយ្យ និងហិរញ្ញវត្ថុ",
+        "specializations": [
+            "Financial Accounting",
+            "Auditing",
+            "Taxation"
+        ]
+    },
+    {
+        "code": "MJ-05",
+        "name": "Marketing",
+        "nameKm": "ទីផ្សារ",
+        "specializations": [
+            "Digital Marketing",
+            "Brand Management",
+            "Sales"
+        ]
+    },
+    {
+        "code": "MJ-06",
+        "name": "Banking and Finance",
+        "nameKm": "ធនាគារ និងហិរញ្ញវត្ថុ",
+        "specializations": [
+            "Commercial Banking",
+            "Microfinance",
+            "Investment"
+        ]
+    },
+    {
+        "code": "MJ-07",
+        "name": "English Literature",
+        "nameKm": "អក្សរសាស្ត្រអង់គ្លេស",
+        "specializations": [
+            "Teaching English",
+            "Translation",
+            "Linguistics"
+        ]
+    },
+    {
+        "code": "MJ-08",
+        "name": "Law",
+        "nameKm": "ច្បាប់",
+        "specializations": [
+            "Business Law",
+            "Criminal Law",
+            "International Law"
+        ]
+    },
+    {
+        "code": "MJ-09",
+        "name": "Civil Engineering",
+        "nameKm": "វិស្វកម្មសំណង់ស៊ីវិល",
+        "specializations": [
+            "Structural Engineering",
+            "Construction Management",
+            "Surveying"
+        ]
+    },
+    {
+        "code": "MJ-10",
+        "name": "Electrical Engineering",
+        "nameKm": "វិស្វកម្មអគ្គិសនី",
+        "specializations": [
+            "Power Systems",
+            "Electronics",
+            "Automation"
+        ]
+    },
+    {
+        "code": "MJ-11",
+        "name": "Tourism and Hospitality Management",
+        "nameKm": "ការគ្រប់គ្រងទេសចរណ៍ និងបដិសណ្ឋារកិច្ច",
+        "specializations": [
+            "Hotel Management",
+            "Tour Operations",
+            "Event Management"
+        ]
+    },
+    {
+        "code": "MJ-12",
+        "name": "Graphic Design",
+        "nameKm": "ឌីហ្សាញក្រាហ្វិក",
+        "specializations": [
+            "Branding",
+            "UI/UX Design",
+            "Motion Graphics"
+        ]
+    }
+]
