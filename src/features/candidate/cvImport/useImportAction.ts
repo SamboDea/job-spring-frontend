@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hooks";
-import { removeDraftItem, clearSection } from "./slice";
+import { removeDraftItem, clearSection, updateDraftItem } from "./slice";
 import type { ArraySectionKey } from "./type";
 
 export default function useImportActions<T>(
@@ -8,6 +8,7 @@ export default function useImportActions<T>(
   create: (item: T) => Promise<unknown>,
   isDuplicate: (item: T) => boolean = () => false,
   onDone?: () => Promise<unknown> | void,
+  isInvalid: (item: T) => boolean = () => false,
 ) {
   const dispatch = useAppDispatch();
   const items = (useAppSelector((state) => state.cvImport.draft?.[section]) ??
@@ -17,6 +18,20 @@ export default function useImportActions<T>(
 
   const dismiss = (index: number) =>
     dispatch(removeDraftItem({ section, index }));
+
+  const dismissAll = () => {
+    setError(null);
+    dispatch(clearSection(section));
+  };
+
+  const updateItem = (index: number, patch: Partial<T>) =>
+    dispatch(
+      updateDraftItem({
+        section,
+        index,
+        patch: patch as Record<string, unknown>,
+      }),
+    );
 
   const acceptOne = async (index: number) => {
     const item = items[index];
@@ -34,19 +49,27 @@ export default function useImportActions<T>(
     }
   };
 
-  // Sequential so list state does not race. Stops at the first error;
-  // items already handled are removed from the draft, the rest stay.
   const acceptAll = async () => {
     const snapshot = [...items];
     setBusy(true);
     setError(null);
     try {
+      // invalid drafts stay in the list, so they stay at the front of the array
+      let skipped = 0;
       for (const item of snapshot) {
+        if (!isDuplicate(item) && isInvalid(item)) {
+          skipped++;
+          continue;
+        }
         if (!isDuplicate(item)) await create(item);
-        dispatch(removeDraftItem({ section, index: 0 }));
+        dispatch(removeDraftItem({ section, index: skipped }));
       }
-      dispatch(clearSection(section));
       await onDone?.();
+      if (skipped > 0) {
+        setError(
+          `${skipped} item${skipped > 1 ? "s were" : " was"} skipped because some fields are missing.`,
+        );
+      }
     } catch (e: any) {
       setError(e?.message ?? "Could not add all items");
     } finally {
@@ -54,5 +77,14 @@ export default function useImportActions<T>(
     }
   };
 
-  return { items, busy, error, acceptOne, acceptAll, dismiss };
+  return {
+    items,
+    busy,
+    error,
+    acceptOne,
+    acceptAll,
+    dismiss,
+    dismissAll,
+    updateItem,
+  };
 }

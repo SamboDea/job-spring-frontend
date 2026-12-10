@@ -1,35 +1,66 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, Home, LogIn } from "lucide-react";
+import BackButton from "@/src/components/common/BackButton";
+import { headers } from "next/headers";
+import { auth } from "@/src/lib/auth";
 
-export default function UnauthorizedPage() {
+export const metadata: Metadata = {
+    title: "Access denied",
+    robots: { index: false, follow: false },
+};
+
+export const dynamic = "force-dynamic";
+
+function getRoleHome(role?: string): string {
+    if (role === "admin" || role === "company" || role === "employer") {
+        return "/dashboard";
+    }
+    return "/profile";
+}
+
+export default async function ForbiddenPage() {
+    const session = await auth.api.getSession({ headers: await headers() });
+    const user = session?.user as { role?: string } | undefined;
+
+    const primaryHref = user ? getRoleHome(user.role) : "/sign-in";
+    const primaryLabel = user ? "Go to my account" : "Sign in";
+    const PrimaryIcon = user ? Home : LogIn;
+
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-            <div className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#07c4ec]/10 to-[#71dd37]/10">
-                <ShieldAlert className="h-10 w-10 text-[#07c4ec]" strokeWidth={1.5} />
-            </div>
+        <main className="relative flex min-h-[calc(100vh-72px)] items-center justify-center overflow-hidden bg-white px-4 py-16">
+            {/* soft background shapes */}
+            <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-red-100/60 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-indigo-100/60 blur-3xl" />
 
-            <h1 className="font-[Sora] text-3xl font-bold text-gray-900">
-                403 — Access Denied
-            </h1>
-            <p className="mt-2 max-w-md text-gray-500">
-                You don't have permission to view this page. If you think this
-                is a mistake, contact support or sign in with a different account.
-            </p>
+            <section className="relative z-10 mx-auto max-w-xl text-center">
+                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-50">
+                    <ShieldAlert className="h-10 w-10 text-red-500" aria-hidden="true" />
+                </div>
 
-            <div className="mt-8 flex gap-3">
-                <Link
-                    href="/home"
-                    className="rounded-lg bg-gradient-to-r from-[#07c4ec] to-[#71dd37] px-6 py-2.5 font-medium text-white transition-opacity hover:opacity-90"
-                >
-                    Back to Home
-                </Link>
-                <Link
-                    href="/sign-in"
-                    className="rounded-lg border border-gray-200 px-6 py-2.5 font-medium text-gray-700 transition-colors hover:bg-gray-50"
-                >
-                    Switch Account
-                </Link>
-            </div>
-        </div>
+                <p className="text-7xl font-extrabold tracking-tight text-red-500 sm:text-8xl">
+                    403
+                </p>
+
+                <h1 className="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">
+                    Access denied
+                </h1>
+                <p className="mt-3 text-base text-gray-600">
+                    You don&apos;t have permission to view this page. If you think this is a
+                    mistake, try signing in with a different account.
+                </p>
+
+                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <Link
+                        href={primaryHref}
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#696CFF] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#5558e6]"
+                    >
+                        <PrimaryIcon className="h-4 w-4" aria-hidden="true" />
+                        {primaryLabel}
+                    </Link>
+                    <BackButton label="Go back" />
+                </div>
+            </section>
+        </main>
     );
 }

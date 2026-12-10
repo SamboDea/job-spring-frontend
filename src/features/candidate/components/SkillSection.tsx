@@ -54,7 +54,7 @@ export default function SkillSection() {
     const existingSkills = new Set(candidateSkills.map(normalize));
     const isDup = (s: DraftSkill) => existingSkills.has(normalize(s.skillName));
 
-    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftSkill>(
+    const { items, busy, error, acceptOne, acceptAll, dismiss, dismissAll } = useImportActions<DraftSkill>(
         "skills",
         async (item) => {
             if (!candidateId) throw new Error("Candidate not ready");
@@ -121,6 +121,7 @@ export default function SkillSection() {
                 onAdd={acceptOne}
                 onAddAll={acceptAll}
                 onDismiss={dismiss}
+                onDismissAll={dismissAll}
             />
 
             <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>

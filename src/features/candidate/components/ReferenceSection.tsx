@@ -9,7 +9,9 @@ import { ReferencePayload } from "@/src/features/candidate/reference/types";
 import useCandidate from "../useCandidate";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
 import useUser from "../../users/useUser";
-import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import ImportedItemsPanel, {
+    ExtraField,
+} from "@/src/features/candidate/components/ImportedItemsPanel";
 import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
 import type { DraftReference } from "@/src/features/candidate/cvImport/type";
 
@@ -40,8 +42,11 @@ const fields: EntryFieldConfig[] = [
     { name: "phoneNumber", label: "Phone Number", type: "text", gridSpan: 1 },
 ];
 
-const keyOf = (r: { fullName?: string; email?: string }) =>
-    `${r.fullName}|${r.email}`.toLowerCase().trim();
+const keyOf = (r: { fullName?: string | null; email?: string | null }) =>
+    `${r.fullName ?? ""}|${r.email ?? ""}`.toLowerCase().trim();
+
+// Same rules as the form: every field is required
+const isInvalid = (r: DraftReference) => !validationSchema.isValidSync(r);
 
 export default function ReferenceSection() {
     const { user } = useUser();
@@ -88,30 +93,55 @@ export default function ReferenceSection() {
     // ---------- CV import ----------
     const existingKeys = new Set(safeList.map(keyOf));
 
-    // Same rules as the form: every field is required
-    const isInvalid = (r: DraftReference) => !validationSchema.isValidSync(r);
-
-    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftReference>(
+    const {
+        items,
+        busy,
+        error,
+        acceptOne,
+        acceptAll,
+        dismiss,
+        dismissAll,
+        updateItem,
+    } = useImportActions<DraftReference>(
         "references",
         async (item) => {
             if (!candidateId) throw new Error("Candidate not ready");
             await createReference(candidateId, {
                 ...item,
+                fullName: (item.fullName ?? "").trim(),
+                position: (item.position ?? "").trim(),
+                companyName: (item.companyName ?? "").trim(),
+                email: (item.email ?? "").trim(),
+                phoneNumber: (item.phoneNumber ?? "").trim(),
                 candidateId,
                 createdBy: user?.name ?? "",
             } as ReferencePayload);
         },
         (item) => existingKeys.has(keyOf(item)),
-        reload,
+        reload, // onDone (4th)
+        isInvalid, // 5th: "Add all" skips incomplete drafts
     );
+
+    // Fields the user can complete inside the import panel
+    const extraFields: ExtraField<DraftReference>[] = [
+        { key: "fullName", label: "Full name", type: "text", required: true, getValue: (i) => i.fullName ?? "" },
+        { key: "position", label: "Position", type: "text", required: true, getValue: (i) => i.position ?? "" },
+        { key: "companyName", label: "Company", type: "text", required: true, getValue: (i) => i.companyName ?? "" },
+        { key: "email", label: "Email", type: "email", required: true, getValue: (i) => i.email ?? "" },
+        { key: "phoneNumber", label: "Phone number", type: "text", required: true, getValue: (i) => i.phoneNumber ?? "" },
+    ];
+
+    const handleFieldChange = (index: number, key: string, value: string) => {
+        updateItem(index, { [key]: value } as Partial<DraftReference>);
+    };
 
     return (
         <div>
             <LoadingOverlay show={loading} />
 
-            <ImportedItemsPanel
+            <ImportedItemsPanel<DraftReference>
                 items={items}
-                getTitle={(i) => i.fullName}
+                getTitle={(i) => i.fullName ?? ""}
                 getSubtitle={(i) =>
                     [[i.position, i.companyName].filter(Boolean).join(" at "), i.email, i.phoneNumber]
                         .filter(Boolean)
@@ -119,13 +149,16 @@ export default function ReferenceSection() {
                 }
                 isDuplicate={(i) => existingKeys.has(keyOf(i))}
                 isInvalid={isInvalid}
-                invalidText="Missing company, email or phone. Add it manually below."
+                invalidText="Some fields are missing or invalid. Complete them below."
+                extraFields={extraFields}
+                onFieldChange={handleFieldChange}
                 disabled={!candidateId}
                 busy={busy}
                 error={error}
                 onAdd={acceptOne}
                 onAddAll={acceptAll}
                 onDismiss={dismiss}
+                onDismissAll={dismissAll}
             />
 
             <DynamicEntrySection

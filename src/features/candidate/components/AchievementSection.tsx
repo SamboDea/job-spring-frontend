@@ -59,7 +59,7 @@ export default function AchievementSection() {
     const existingKeys = new Set(list.map(keyOf));
     const isInvalid = (a: DraftAchievement) => !a.title || !a.achievementDate;
 
-    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftAchievement>(
+    const { items, busy, error, acceptOne, acceptAll, dismiss,dismissAll } = useImportActions<DraftAchievement>(
         "achievements",
         async (item) => {
             if (!candidateId) throw new Error("Candidate not ready");
@@ -94,6 +94,7 @@ export default function AchievementSection() {
                 onAdd={acceptOne}
                 onAddAll={acceptAll}
                 onDismiss={dismiss}
+                onDismissAll={dismissAll}
             />
 
             <DynamicEntrySection

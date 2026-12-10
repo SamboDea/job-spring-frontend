@@ -1,0 +1,65 @@
+[
+    {
+        "educationLevelId": 1,
+        "name": "Primary School",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 2,
+        "name": "Secondary School",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 3,
+        "name": "High School",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 4,
+        "name": "Vocational Certificate",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 5,
+        "name": "Diploma",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 6,
+        "name": "Associate Degree",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 7,
+        "name": "Bachelor's Degree",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 8,
+        "name": "Master's Degree",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    },
+    {
+        "educationLevelId": 9,
+        "name": "Doctorate (PhD)",
+        "createdBy": "Dea Sambo",
+        "createdDate": "2026-12-10",
+        "isDeleted": false
+    }
+]

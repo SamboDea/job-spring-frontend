@@ -9,15 +9,19 @@ import useLanguage from "@/src/features/candidate/languages/useLanguage";
 import useLanguageLevel from "@/src/features/candidate/languageLevel/useLanguageLevel";
 import useCandidate from "../useCandidate";
 import LoadingOverlay from "@/src/components/common/LoadingOverlay";
-import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
+import ImportedItemsPanel, {
+    ExtraField,
+} from "@/src/features/candidate/components/ImportedItemsPanel";
 import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
 import type { DraftLanguage } from "@/src/features/candidate/cvImport/type";
 import { matchOption } from "@/src/features/candidate/cvImport/normalize";
 
 const LANGUAGE_OPTIONS = [
-    "Khmer", "English", "Chinese (Mandarin)", "Thai", "Vietnamese", "Japanese",
+    "Khmer", "English", "Chinese (Mandarin)", "Vietnamese", "Japanese",
     "Korean", "French", "German", "Spanish", "Malay", "Indonesian",
 ];
+
+const toOptions = (names: string[]) => names.map((n) => ({ value: n, label: n }));
 
 const emptyValues = { name: "", level: "" };
 
@@ -50,14 +54,25 @@ export default function LanguageSection() {
         if (candidateId) getLanguageByCandidateId(candidateId);
     }, [candidateId]);
 
-    const levelOptions = useMemo(
-        () => languageLevelList.map((lvl) => lvl.languageLevelName),
+    const safeList = list ?? [];
+
+    // null-safe: skip rows without a name or id
+    const validLevels = useMemo(
+        () =>
+            (languageLevelList ?? []).filter(
+                (lvl) => !!lvl && !!lvl.languageLevelName && lvl.languageLevelId != null
+            ),
         [languageLevelList]
     );
 
+    const levelOptions = useMemo(
+        () => validLevels.map((lvl) => lvl.languageLevelName),
+        [validLevels]
+    );
+
     const levelLabelToId = useMemo(
-        () => Object.fromEntries(languageLevelList.map((lvl) => [lvl.languageLevelName, lvl.languageLevelId])),
-        [languageLevelList]
+        () => Object.fromEntries(validLevels.map((lvl) => [lvl.languageLevelName, lvl.languageLevelId])),
+        [validLevels]
     );
 
     const fields: EntryFieldConfig[] = [
@@ -67,19 +82,19 @@ export default function LanguageSection() {
 
     // DynamicEntrySection needs numeric ids and sorts them descending.
     // id = list.length - index keeps the server order and works with string/UUID languageIds.
-    const entries = list.map((item, i) => ({
+    const entries = safeList.map((item, i) => ({
         ...item,
-        id: list.length - i,
+        id: safeList.length - i,
         name: item.languageName ?? "",
         level: item.languageLevelName ?? "",
     }));
 
-    const findByEntryId = (id: number) => list[list.length - id];
+    const findByEntryId = (id: number) => safeList[safeList.length - id];
 
     const showError = (text: string) => Swal.fire({ icon: "error", title: "Error", text });
 
-    const isDuplicate = (name: string, ignoreLanguageId?: string) =>
-        list.some(
+    const isDuplicate = (name: string | null | undefined, ignoreLanguageId?: string) =>
+        safeList.some(
             (l) =>
                 l.languageId !== ignoreLanguageId &&
                 normalize(l.languageName) === normalize(name)
@@ -99,14 +114,25 @@ export default function LanguageSection() {
     };
 
     // ---------- CV import ----------
-    const levelIdOf = (label: string) => {
+    const levelIdOf = (label?: string | null) => {
+        if (!label) return undefined;
         const match = matchOption(levelOptions, label);
         return match ? levelLabelToId[match] : undefined;
     };
 
-    const isInvalid = (i: DraftLanguage) => !i.languageName || !levelIdOf(i.proficiencyLevel);
+    const isInvalid = (i: DraftLanguage) =>
+        !i.languageName?.trim() || !levelIdOf(i.proficiencyLevel);
 
-    const { items, busy, error, acceptOne, acceptAll, dismiss } = useImportActions<DraftLanguage>(
+    const {
+        items,
+        busy,
+        error,
+        acceptOne,
+        acceptAll,
+        dismiss,
+        dismissAll,
+        updateItem,
+    } = useImportActions<DraftLanguage>(
         "languages",
         async (item) => {
             if (!candidateId) throw new Error("Candidate not ready");
@@ -114,7 +140,7 @@ export default function LanguageSection() {
             if (!languageLevelId) throw new Error(`Level "${item.proficiencyLevel}" not found`);
             const res = await createLanguage({
                 candidateId,
-                languageName: item.languageName.trim(),
+                languageName: (item.languageName ?? "").trim(),
                 languageLevelId,
             });
             if (!res) throw new Error(`Could not add ${item.languageName}`);
@@ -122,26 +148,60 @@ export default function LanguageSection() {
         (item) => isDuplicate(item.languageName),
         async () => {
             if (candidateId) await getLanguageByCandidateId(candidateId);
-        },
+        }, // onDone (4th)
+        isInvalid, // 5th: "Add all" skips incomplete drafts
     );
+
+    // Fields the user can complete inside the import panel
+    const extraFields: ExtraField<DraftLanguage>[] = [
+        {
+            key: "languageName",
+            label: "Language",
+            required: true,
+            options: (i) => {
+                // keep a CV language that isn't in the list (your form is freeSolo)
+                const base = toOptions(LANGUAGE_OPTIONS);
+                const name = i.languageName?.trim();
+                return name && !LANGUAGE_OPTIONS.includes(name)
+                    ? [{ value: name, label: name }, ...base]
+                    : base;
+            },
+            getValue: (i) => i.languageName?.trim() ?? "",
+        },
+        {
+            key: "proficiencyLevel",
+            label: "Proficiency level",
+            required: true,
+            options: toOptions(levelOptions),
+            // matched option, or blank if the CV text didn't match
+            getValue: (i) => matchOption(levelOptions, i.proficiencyLevel ?? "") ?? "",
+        },
+    ];
+
+    const handleFieldChange = (index: number, key: string, value: string) => {
+        updateItem(index, { [key]: value } as Partial<DraftLanguage>);
+    };
 
     return (
         <div>
             <LoadingOverlay show={loading} />
 
-            <ImportedItemsPanel
+            <ImportedItemsPanel<DraftLanguage>
                 items={items}
-                getTitle={(i) => i.languageName}
-                getSubtitle={(i) => i.proficiencyLevel}
+                getTitle={(i) => i.languageName ?? ""}
+                getSubtitle={(i) => i.proficiencyLevel ?? ""}
                 isDuplicate={(i) => isDuplicate(i.languageName)}
                 isInvalid={isInvalid}
-                invalidText="Level not matched. Add it manually below."
+                invalidText="Language or level not matched. Select them below."
+                extraFields={extraFields}
+                onFieldChange={handleFieldChange}
                 disabled={!candidateId}
                 busy={busy}
                 error={error}
                 onAdd={acceptOne}
                 onAddAll={acceptAll}
                 onDismiss={dismiss}
+                onDismissAll={dismissAll}
             />
 
             <DynamicEntrySection

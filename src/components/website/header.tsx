@@ -14,6 +14,7 @@ import {
     UserRound,
     LogOut,
     ChevronDown,
+    User,
 } from "lucide-react";
 import AppButtonIcon from "../common/AppButtonIcon";
 import LanguageSwitcher from "../common/LanguageSwitcher";
@@ -29,10 +30,18 @@ export default function Header() {
     const pathname = usePathname();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
+    const [mounted, setMounted] = useState(false);
     const profileRef = useRef<HTMLDivElement>(null);
 
     const { isPending } = authClient.useSession();
     const { user } = useUser();
+
+    // Server and first client render both show the skeleton -> no hydration mismatch
+    const showSkeleton = !mounted || isPending;
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -85,7 +94,7 @@ export default function Header() {
                 </nav>
 
                 <div className="hidden md:flex items-center gap-3">
-                    {isPending ? (
+                    {showSkeleton ? (
                         <div className="h-9 w-24 bg-gray-100 animate-pulse rounded-xl" />
                     ) : user ? (
                         <div className="relative" ref={profileRef}>
@@ -104,8 +113,8 @@ export default function Header() {
                                         className="w-13 h-13 rounded-full object-cover"
                                     />
                                 ) : (
-                                    <div className="w-12 h-12 rounded-full border-2 border-[#07c4ec]/80 flex items-center justify-center">
-                                        <UserRound className="w-8 h-8 text-[#07c4ec]" />
+                                    <div className="w-12 h-12 rounded-full flex items-center justify-center">
+                                        <UserRound className="w-8 h-8 text-gray-300" />
                                     </div>
                                 )}
                                 <span className="text-sm font-semibold text-gray-800 max-w-[120px] truncate">
@@ -155,7 +164,7 @@ export default function Header() {
                 </div>
 
                 <div className="md:hidden flex items-center gap-2">
-                    <LanguageSwitcher />
+                    {/* <LanguageSwitcher /> */}
                     <button
                         type="button"
                         onClick={() => setMobileOpen((prev) => !prev)}
@@ -186,7 +195,9 @@ export default function Header() {
                     </nav>
 
                     <div className="pt-3">
-                        {user ? (
+                        {showSkeleton ? (
+                            <div className="h-10 w-full bg-gray-100 animate-pulse rounded-xl" />
+                        ) : user ? (
                             <div className="space-y-2">
                                 <div className="px-3 py-2 bg-gray-50 rounded-xl">
                                     <p className="text-sm font-bold text-gray-800">{user.name}</p>

@@ -10,6 +10,20 @@ const cvImportSlice = createSlice({
     setDraft: (s, a: PayloadAction<CvDraft>) => {
       s.draft = a.payload;
     },
+    updateDraftItem: (
+      s,
+      a: PayloadAction<{
+        section: ArraySectionKey;
+        index: number;
+        patch: Record<string, unknown>;
+      }>,
+    ) => {
+      const list = s.draft?.[a.payload.section] as
+        | Record<string, unknown>[]
+        | undefined;
+      const item = list?.[a.payload.index];
+      if (item) Object.assign(item, a.payload.patch);
+    },
     removeDraftItem: (
       s,
       a: PayloadAction<{ section: ArraySectionKey; index: number }>,
@@ -33,6 +47,7 @@ const cvImportSlice = createSlice({
 
 export const {
   setDraft,
+  updateDraftItem,
   removeDraftItem,
   clearSection,
   clearPersonal,
