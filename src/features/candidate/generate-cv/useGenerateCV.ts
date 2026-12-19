@@ -1,10 +1,4 @@
 import useCandidate from "@/src/features/candidate/useCandidate";
-import useWorkExperience from "@/src/features/candidate/work-experience/useWorkExperience";
-import useEducation from "@/src/features/candidate/education/useEducation";
-import useSkill from "@/src/features/candidate/skills/useSkill";
-import useLanguage from "@/src/features/candidate/languages/useLanguage";
-import useAchievement from "@/src/features/candidate/achievement/useAchievement";
-import useReference from "@/src/features/candidate/reference/useReference";
 
 import type { CvData } from "./types";
 import { formatMonthYear, toAbsoluteUrl, toLines } from "@/src/lib/utils";
@@ -16,12 +10,12 @@ export default function useGenerateCV() {
   const { user: account } = useUser();
   const { data: session } = authClient.useSession();
   const image = session?.user?.image;
-  const { list: experiences = [] } = useWorkExperience();
-  const { list: educations = [] } = useEducation();
-  const { list: skills = [] } = useSkill();
-  const { list: languages = [] } = useLanguage();
-  const { list: achievements = [] } = useAchievement();
-  const { list: references = [] } = useReference();
+  const experiences = current?.workExperiences ?? [];
+  const educations = current?.educations ?? [];
+  const skills = current?.skills ?? [];
+  const languages = current?.languages ?? [];
+  const achievements = current?.achievements ?? [];
+  const references = current?.references ?? [];
 
   const isReady =
     !!current && (experiences.length > 0 || educations.length > 0);
@@ -31,9 +25,9 @@ export default function useGenerateCV() {
 
     return {
       profile: toAbsoluteUrl(image),
-      fullName: `${account?.name ?? ""}`.trim(),
+      fullName: `${account?.name ?? session?.user?.name ?? ""}`.trim(),
       title: experiences[0]?.jobTitle,
-      email: account?.email ?? "",
+      email: account?.email ?? session?.user?.email ?? "",
       phone: current.contactNumber ?? "",
       location: current.address ?? "",
       summary: current.description ?? "",
@@ -64,7 +58,7 @@ export default function useGenerateCV() {
       achievements: achievements.map((a) => ({
         title: a.title,
         date: formatMonthYear(a.achievementDate),
-        description: a.description,
+        description: a.description ?? undefined,
       })),
 
       references: references.map((r) => ({

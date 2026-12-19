@@ -25,8 +25,8 @@ export default function AppButton({
             type="submit"
             onClick={props.onClick}
             sx={{
-                height: 46,
-                borderRadius: "8px",
+                height: 40,
+                borderRadius: "6px",
                 textTransform: "none",
                 fontWeight: 600,
                 fontSize: "0.95rem",

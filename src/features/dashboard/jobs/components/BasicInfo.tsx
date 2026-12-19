@@ -26,6 +26,22 @@ export default function BasicInfo() {
                     label="Job Title"
                     placeholder="e.g. Software Engineer"
                 />
+                <TextFormField
+                    name="contactNumber"
+                    label="Phone"
+                    placeholder="e.g. 1234567890"
+                />
+                <TextFormField
+                    name="email"
+                    type="email"
+                    label="Email"
+                    placeholder="e.g. example@example.com"
+                />
+                
+                <DateField name="dateline" label="Deadline" />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <AutocompleteFormField
                     name="industry"
                     label="Industry"
@@ -38,26 +54,7 @@ export default function BasicInfo() {
                     options={EmploymentTypeOptions}
                     multiple={false}
                 />
-                <AutocompleteFormField
-                    name="workMode"
-                    label="Work Mode"
-                    options={WorkModeOptions}
-                    multiple={false}
-                />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <TextFormField
-                    name="contactNumber"
-                    label="Phone"
-                    placeholder="e.g. 1234567890"
-                />
-                <TextFormField
-                    name="email"
-                    type="email"
-                    label="Email"
-                    placeholder="e.g. example@example.com"
-                />
+                
                 <AutocompleteFormField
                     name="province"
                     label="Province"
@@ -74,7 +71,12 @@ export default function BasicInfo() {
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-3">
-                    <DateField name="dateline" label="Deadline" />
+                    <AutocompleteFormField
+                    name="workMode"
+                    label="Work Mode"
+                    options={WorkModeOptions}
+                    multiple={false}
+                />
                 </div>
                 <div className="lg:col-span-9">
                     <TextFormField

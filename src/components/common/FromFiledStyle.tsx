@@ -3,10 +3,10 @@ import { SxProps, Theme } from "@mui/material";
 export const FormFieldStyle: SxProps<Theme> = {
     "& .MuiFormHelperText-root": {
         position: "absolute",
-        bottom: "-20px",
+        bottom: "-17px",
         margin: 0,
         color: "#ff3e1d !important",
-        fontSize: "0.75rem",
+        fontSize: "0.70rem",
         fontWeight: 500,
     },
 
@@ -26,20 +26,20 @@ export const FormFieldStyle: SxProps<Theme> = {
 
     "& .MuiAutocomplete-root": {
         "& .MuiOutlinedInput-root": {
-            minHeight: "44px",
+            minHeight: "50px",
             paddingTop: "4px",
             paddingBottom: "4px",
         },
     },
 
     "& .MuiOutlinedInput-root, & .MuiPickersOutlinedInput-root": {
-        borderRadius: "10px",
-        backgroundColor: "#fafbfc",
+        borderRadius: "6px",
+        backgroundColor: "#ffffff",
         transition: "background-color 0.2s ease, box-shadow 0.2s ease",
 
         "& fieldset, & .MuiPickersOutlinedInput-notchedOutline": {
             borderColor: "#e2e8f0",
-            borderWidth: "1.5px",
+            borderWidth: "1px",
             transition: "border-color 0.2s ease",
         },
 
@@ -48,7 +48,7 @@ export const FormFieldStyle: SxProps<Theme> = {
         },
         "&:hover fieldset, &:hover .MuiPickersOutlinedInput-notchedOutline": {
             borderColor: "#07c4ec",
-            borderWidth: "1.5px",
+            borderWidth: "1px",
         },
 
         "&.Mui-focused": {
@@ -57,14 +57,14 @@ export const FormFieldStyle: SxProps<Theme> = {
         },
         "&.Mui-focused fieldset, &.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {
             borderColor: "#07c4ec !important",
-            borderWidth: "1.5px",
+            borderWidth: "1px",
         },
         "&.Mui-focused.Mui-error": {
             boxShadow: "0 0 0 4px rgba(255, 62, 29, 0.12)",
         },
         "&.Mui-focused.Mui-error fieldset, &.Mui-focused.Mui-error .MuiPickersOutlinedInput-notchedOutline": {
             borderColor: "#ff3e1d !important",
-            borderWidth: "1.5px",
+            borderWidth: "1px",
         },
 
         "&.Mui-error:not(.Mui-focused) fieldset, &.Mui-error:not(.Mui-focused) .MuiPickersOutlinedInput-notchedOutline": {

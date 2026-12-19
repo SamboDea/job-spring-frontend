@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import { authClient } from "@/src/lib/auth-client";
@@ -14,6 +15,7 @@ type Props = {
         name?: string | null;
         email: string;
         image?: string | null;
+        id: string;
     };
 };
 
@@ -23,15 +25,26 @@ export default function DashboardHeader({ role, user }: Props) {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
+    // Close the account menu on outside click or Escape
     useEffect(() => {
+        if (!menuOpen) return;
+
         const onClick = (e: MouseEvent) => {
             if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
                 setMenuOpen(false);
             }
         };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setMenuOpen(false);
+        };
+
         document.addEventListener("mousedown", onClick);
-        return () => document.removeEventListener("mousedown", onClick);
-    }, []);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("mousedown", onClick);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [menuOpen]);
 
     const handleSignOut = async () => {
         await authClient.signOut();
@@ -48,7 +61,7 @@ export default function DashboardHeader({ role, user }: Props) {
 
     return (
         <>
-            <header className="sticky top-0 z-30 flex items-center justify-between rounded-xl bg-white px-4 py-2 shadow-sm">
+            <header className="sticky top-0 z-30 flex items-center justify-between rounded-[6px] bg-white px-4 py-2 shadow-sm">
                 <button
                     type="button"
                     onClick={() => setDrawerOpen(true)}
@@ -86,19 +99,27 @@ export default function DashboardHeader({ role, user }: Props) {
                     {menuOpen && (
                         <div
                             role="menu"
-                            className="absolute right-0 z-30 mt-2 w-56 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5"
+                            className="absolute right-0 z-30 mt-2 w-56 rounded-[6px] bg-white p-2 shadow-lg ring-1 ring-black/5"
                         >
-                            <div className="border-b border-gray-100 px-3 pb-2 pt-1">
+                            <Link
+                                href={`/account/${user.id}`}
+                                role="menuitem"
+                                onClick={() => setMenuOpen(false)}
+                                className="block rounded-[6px] px-3 py-2 hover:bg-gray-100"
+                            >
                                 <p className="truncate text-sm font-semibold text-gray-900">
                                     {user.name || "Account"}
                                 </p>
                                 <p className="truncate text-xs text-gray-500">{user.email}</p>
-                            </div>
+                            </Link>
+
+                            <div className="my-1 border-t border-gray-100" />
+
                             <button
                                 type="button"
                                 role="menuitem"
                                 onClick={handleSignOut}
-                                className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                className="flex w-full cursor-pointer items-center gap-2 rounded-[6px] px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
                             >
                                 <LogOut className="h-4 w-4" />
                                 Sign out

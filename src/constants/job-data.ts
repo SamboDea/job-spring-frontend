@@ -107,8 +107,7 @@ export const workMode = [
 
 export const jobSteps = [
   { id: "basic", title: "Basic Info" },
-  { id: "description", title: "Description" },
-  { id: "requirements", title: "Requirements" },
+  { id: "description", title: "Description & Requirements" },
   { id: "salary", title: "Salary" },
   { id: "publishing", title: "Publishing" },
 ] as const;

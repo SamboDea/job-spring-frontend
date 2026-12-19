@@ -60,49 +60,6 @@ export default function GenerateCvButton() {
         setPickerOpen(true);
     };
 
-    // const handleGenerate = async (selected: CvTemplateId, previewUrl?: string) => {
-    //     const data = previewData ?? build();
-    //     if (!data) return;
-
-    //     setTemplate(selected);
-
-
-    //     if (previewUrl) {
-    //         saveBlobUrl(previewUrl, buildFileName(data.fullName));
-    //         setPickerOpen(false);
-    //         void showSuccess();
-    //         return;
-    //     }
-
-    //     setPickerOpen(false);
-    //     setBusy(true);
-    //     void showLoading();
-
-    //     try {
-    //         const profile = await imageToDataUrl(data.profile);
-    //         const cvData = { ...data, profile };
-
-    //         const [{ pdf }, { default: CvDocument }] = await Promise.all([
-    //             import("@react-pdf/renderer"),
-    //             import("./CvDocument"),
-    //         ]);
-    //         const blob = await pdf(
-    //             <CvDocument data={cvData} template={selected} />
-    //         ).toBlob();
-
-    //         const url = URL.createObjectURL(blob);
-    //         saveBlobUrl(url, buildFileName(data.fullName));
-    //         URL.revokeObjectURL(url);
-
-    //         void showSuccess();
-    //     } catch (e) {
-    //         console.error(e);
-    //         void showError();
-    //     } finally {
-    //         setBusy(false);
-    //     }
-    // };
-
     const handleGenerate = async (selected: CvTemplateId) => {
         const data = previewData ?? build();
         if (!data) return;
@@ -135,21 +92,24 @@ export default function GenerateCvButton() {
         }
     };
 
+    const BTN_BASE =
+        "inline-flex h-10 w-full md:w-auto items-center justify-center gap-2 rounded-[6px] border px-4 text-sm font-medium transition-colors";
+
     return (
         <div className="w-full md:w-auto md:max-w-xs">
             <button
                 type="button"
                 onClick={openPicker}
                 disabled={!isReady || busy}
-                className="cursor-pointer inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-[#696CFF] px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                className={`${BTN_BASE} cursor-pointer border-[#696CFF] bg-[#696CFF] text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40`}
             >
-                <FileText className="w-5 h-5" />
+                <FileText className="h-5 w-5" />
                 Generate CV
             </button>
 
             {!isReady && (
                 <p className="mt-2 text-xs text-gray-400">
-                    Add experience or education to continue
+                    Add fill below to continue
                 </p>
             )}
 

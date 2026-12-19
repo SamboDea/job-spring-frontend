@@ -13,10 +13,12 @@ export interface WorkExperiencePayload {
     createdBy?: string;
 }
 
-export interface WorkExperience extends WorkExperiencePayload {
+export interface WorkExperience
+    extends Omit<WorkExperiencePayload, "startDate"> {
     workExperienceId: number;
+    startDate: string | null;
     jobLevelName?: string | null;
     typeOfExperienceName?: string | null;
     isDeleted: boolean;
-    createdAt: string;
+    createdDate: string;
 }

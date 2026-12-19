@@ -9,10 +9,10 @@ export const reqGetCandidateById = (payload: { id: number }) =>
 export const reqGetCandidateByUserId = (payload: { id: string }) =>
     axios.get<Candidate>(`/candidates/user/${payload.id}`);
 
-export const reqCreateCandidate = (payload: Candidate) =>
+export const reqCreateCandidate = (payload: Partial<Candidate>) =>
     axios.post<Candidate>(`/candidates`, payload);
 
-export const reqUpdateCandidate = (candidateId: number, payload: Candidate) =>
+export const reqUpdateCandidate = (candidateId: number, payload: Partial<Candidate>) =>
     axios.put<Candidate>(`/candidates/${candidateId}`, payload);
 
 export const reqDeleteCandidate = (candidateId: number) =>

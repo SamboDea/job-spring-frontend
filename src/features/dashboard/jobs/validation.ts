@@ -14,14 +14,13 @@ const basicInfoSchema = Yup.object({
     .min(3, "Too short")
     .max(100)
     .required("Job title is required"),
-  industry: Yup.string().required("Select an industry"),
+  industry: Yup.string(),
   employmentType: Yup.string()
     .oneOf(
       employmentTypes.map((emp) => emp.name),
       "Select a valid job type",
-    )
-    .required("Select a job type"),
-  workMode: Yup.string().required("Select a work mode"),
+    ),
+  workMode: Yup.string(),
   contactNumber: Yup.string()
     .trim()
     .matches(/^[0-9+\s-]{8,15}$/, "Enter a valid phone number")
@@ -30,9 +29,12 @@ const basicInfoSchema = Yup.object({
     .trim()
     .email("Enter a valid email")
     .required("Email is required"),
-  province: Yup.string().required("Select a province"),
-  khan: Yup.string().required("Select a khan"),
-  location: Yup.string().trim().required("Location is required"),
+  province: Yup.string(),
+  dateline: Yup.date()
+    .transform((value, original) => (original === "" ? null : value))
+    .nullable().required("Dateline is required"),
+  khan: Yup.string(),
+  location: Yup.string().trim(),
 });
 
 const descriptionSchema = Yup.object({
@@ -40,12 +42,10 @@ const descriptionSchema = Yup.object({
     .trim()
     .min(20, "Describe the job in more detail")
     .required("Description is required"),
-});
-const RequirementSchema = Yup.object({
-  requirement: Yup.string()
+  requirements: Yup.string()
     .trim()
     .min(20, "Describe the job in more detail")
-    .required("Description is required"),
+    .required("Requirements are required"),
 });
 
 const emptyToUndefined = (value: unknown, original: unknown) =>
@@ -59,7 +59,7 @@ const salarySchema = Yup.object({
   salaryVisible: Yup.boolean().required(),
   additionalBenefits: Yup.array().of(Yup.string().required()),
 
-  // Required unless the salary is negotiable
+  // Min is required unless Negotiable (so max-only is always invalid)
   salaryMin: Yup.number()
     .transform(emptyToUndefined)
     .typeError("Must be a number")
@@ -70,17 +70,17 @@ const salarySchema = Yup.object({
         : schema.required("Minimum salary is required"),
     ),
 
+  // Max is always optional, but if given it must be >= min
   salaryMax: Yup.number()
     .transform(emptyToUndefined)
     .typeError("Must be a number")
     .min(0, "Cannot be negative")
-    .when(["salaryType", "salaryMin"], ([type, min], schema) => {
-      if (type === "Negotiable") return schema.notRequired();
-      const required = schema.required("Maximum salary is required");
-      return typeof min === "number"
-        ? required.min(min, "Must be ≥ minimum salary")
-        : required;
-    }),
+    .notRequired()
+    .when("salaryMin", ([min], schema) =>
+      typeof min === "number"
+        ? schema.min(min, "Must be ≥ minimum salary")
+        : schema,
+    ),
 });
 
 const publishingSchema = Yup.object({
@@ -117,13 +117,11 @@ const publishingSchema = Yup.object({
 export const stepSchemas = [
   basicInfoSchema,
   descriptionSchema,
-  RequirementSchema,
   salarySchema,
   publishingSchema,
 ];
 
 export const validationSchema = basicInfoSchema
   .concat(descriptionSchema)
-  .concat(RequirementSchema)
   .concat(salarySchema)
   .concat(publishingSchema);

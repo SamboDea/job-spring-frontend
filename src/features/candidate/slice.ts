@@ -1,24 +1,33 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import type { WorkExperience } from "./work-experience/types";
+import type { Education } from "./education/types";
+import type { ReferenceResponse } from "./reference/types";
+import type { AchievementRes } from "./achievement/types";
+import type { LanguageResponse } from "./languages/types";
+import type { SkillRes } from "./skills/types";
+import type { SocialMediaRes } from "./socialMedia/type";
 
 export interface Candidate {
-    candidateId?: number;
-    userId?: string;
-    gender?: string | null;
-    contactNumber?: string | null;
-    dateOfBirth?: string | null;
-    country?: string | null;
-    city?: string | null;
-    jobTitle?: string | null;
-    jobLevelId?: number | null;
-    jobLevelName?: string | null;
-    industry?: string | null;
-    githubUsername?: string | null;
-    linkedinUsername?: string | null;
-    portfolio?: string | null;
-    description?: string | null;
-    address?: string | null;
-    isDeleted?: boolean;
-    createdAt?: string;
+    candidateId: number;
+    userId: string;
+    gender: string | null;
+    contactNumber: string | null;
+    dateOfBirth: string | null;
+    industry: string | null;
+    address: string | null;
+    city: string | null;
+    country: string | null;
+    description: string | null;
+    isDeleted: boolean;
+    createdAt: string;
+    workExperiences: WorkExperience[];
+    // empty in this response, so their shape isn't known yet
+    educations: Education[];
+    languages: LanguageResponse[];
+    achievements: AchievementRes[];
+    references: ReferenceResponse[];
+    skills: SkillRes[];
+    socialMedias?: SocialMediaRes[];
 }
 
 interface CandidateState {

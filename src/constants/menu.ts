@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   Briefcase,
@@ -9,6 +10,7 @@ import {
   Settings,
   Building2,
   type LucideIcon,
+  SquareUser,
 } from "lucide-react";
 
 export type MenuChild = {
@@ -90,6 +92,7 @@ export const companyMenu: MenuItem[] = [
   // },
   { label: "Reports & Analytics", href: "/reports", icon: BarChart3 },
   { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Account", href: "/account", icon:  SquareUser},
 ];
 
 export const adminMenu: MenuItem[] = [

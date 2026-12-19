@@ -164,7 +164,7 @@ export function Card({
                     </Collapse>
                 </Box>
 
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.3 }}>
                     {canRemove && onRemove && (
                         <IconButton
                             size="small"

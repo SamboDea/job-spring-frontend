@@ -3,6 +3,12 @@ import { twMerge } from "tailwind-merge";
 import DOMPurify from "dompurify";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+export type Currency = "USD" | "KHR";
+
+const CONFIG = {
+  USD: { symbol: "$", decimals: 2 },
+  KHR: { symbol: "៛", decimals: 0 },
+} as const;
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -136,3 +142,42 @@ export async function toDataUrl(url: string): Promise<string> {
     return "";
   }
 }
+
+export function formatMoney(
+  value: number | string | undefined | null,
+  currency: Currency,
+) {
+  if (value === undefined || value === null || value === "") return "";
+  const n = Number(value);
+  if (Number.isNaN(n)) return "";
+  const { symbol, decimals } = CONFIG[currency];
+  const num = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: decimals,
+  }).format(n);
+  return currency === "USD" ? `${symbol}${num}` : `${num}${symbol}`;
+}
+
+export function formatSalaryRange(
+  min: number | string | null | undefined,
+  max: number | string | null | undefined,
+  currency: Currency,
+  period?: string,
+): string {
+  const a = formatMoney(min, currency);
+  const b = formatMoney(max, currency);
+  const range = a && b ? `${a} - ${b}` : a;
+  return range && period ? `${range} / ${period}` : range;
+}
+
+export const dateRange = (
+  start?: string | null,
+  end?: string | null,
+  isCurrent?: boolean,
+) => {
+  const from = formatMonthYear(start);
+  const to = isCurrent ? "Present" : formatMonthYear(end);
+
+  if (from && to) return `${from} – ${to}`;
+  return from || to || "";
+};

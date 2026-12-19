@@ -132,7 +132,7 @@ export default function CvDropzone({ onFileSelect, onExtracted }: CvDropzoneProp
             showConfirmButton: false,
             showCancelButton: true,
             cancelButtonText: "Cancel",
-            cancelButtonColor: "#64748b",
+            cancelButtonColor: "#696CFF",
             focusCancel: true,
             allowOutsideClick: false,
         }).then((result) => {
@@ -244,7 +244,8 @@ export default function CvDropzone({ onFileSelect, onExtracted }: CvDropzoneProp
         handleFile(e.target.files?.[0]);
         e.target.value = "";
     };
-
+    const BTN_BASE =
+        "inline-flex h-10 w-full md:w-auto items-center justify-center gap-2 rounded-[6px] border px-4 text-sm font-medium transition-colors";
     return (
         <div className="w-full md:w-auto">
             <input
@@ -257,26 +258,24 @@ export default function CvDropzone({ onFileSelect, onExtracted }: CvDropzoneProp
 
             {file ? (
                 <div
-                    className="rounded-xl border-2 border-[#07c4ec]/60 bg-[#07c4ec]/5 px-5 py-3 text-sm"
+                    className="flex h-10 items-center justify-between gap-3 rounded-[6px] border border-[#696CFF] bg-white px-4 text-sm"
                     aria-busy={loading}
                 >
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="w-5 h-5 shrink-0 text-[#07c4ec]" />
-                            <span className="truncate text-gray-700">{file.name}</span>
-                            <span className="shrink-0 text-xs text-gray-400">
-                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                            </span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={removeFile}
-                            aria-label={loading ? "Cancel and remove file" : "Remove file"}
-                            className="cursor-pointer shrink-0 text-gray-400 hover:text-red-500"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
+                    <div className="flex min-w-0 items-center gap-2">
+                        <FileText className="h-5 w-5 shrink-0 text-[#696CFF]" />
+                        <span className="truncate text-[#696CFF]">{file.name}</span>
+                        <span className="shrink-0 text-xs text-gray-500">
+                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                        </span>
                     </div>
+                    <button
+                        type="button"
+                        onClick={removeFile}
+                        aria-label={loading ? "Cancel and remove file" : "Remove file"}
+                        className="shrink-0 cursor-pointer text-gray-400 hover:text-red-500"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
                 </div>
             ) : (
                 <div
@@ -295,13 +294,12 @@ export default function CvDropzone({ onFileSelect, onExtracted }: CvDropzoneProp
                     }}
                     onDragLeave={() => setIsDragging(false)}
                     onDrop={handleDrop}
-                    className={`cursor-pointer flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border-2 border-dashed px-5 py-3 text-sm transition-colors
-                        ${isDragging
-                            ? "border-[#07c4ec] bg-[#07c4ec]/10 text-[#07c4ec]"
-                            : "border-gray-300 text-gray-500 hover:border-[#07c4ec]/60 hover:text-[#07c4ec]"
+                    className={`${BTN_BASE} cursor-pointer ${isDragging
+                            ? "border-[#696CFF] bg-white text-[#696CFF] "
+                            : "border-[#696CFF] bg-white text-[#696CFF] hover:bg-[#696CFF]/5"
                         }`}
                 >
-                    <FileUp className="w-5 h-5" />
+                    <FileUp className="h-5 w-5" />
                     {isDragging ? "Drop it here" : "Drop your CV here"}
                 </div>
             )}

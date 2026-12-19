@@ -5,7 +5,7 @@ export interface ReferencePayload {
     position: string;
     phoneNumber: string;
     companyName: string;
-    createdBy: string;
+    createdBy?: string;
 }
 
 export interface ReferenceResponse {

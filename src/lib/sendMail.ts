@@ -1,4 +1,3 @@
-// lib/sendMail.ts
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
@@ -9,13 +8,26 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export async function sendMail({ to, subject, html }: {
-  to: string; subject: string; html: string;
+export async function sendMail({
+  to,
+  subject,
+  html,
+}: {
+  to: string;
+  subject: string;
+  html: string;
 }) {
-  await transporter.sendMail({
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+    throw new Error("GMAIL_USER or GMAIL_APP_PASSWORD is not set");
+  }
+
+  const info = await transporter.sendMail({
     from: `"JobSpring" <${process.env.GMAIL_USER}>`,
     to,
     subject,
     html,
   });
+
+  console.log("[sendMail] sent:", info.messageId, "accepted:", info.accepted);
+  return info;
 }

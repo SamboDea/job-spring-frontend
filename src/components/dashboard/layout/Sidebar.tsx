@@ -16,10 +16,10 @@ type Props = {
 };
 
 const COLORS = {
-    idle: "bg-[#e7e7ff] text-[#696CFF] hover:bg-[#dcdcff]",
-    active: "bg-[#696CFF] text-white shadow-sm",
-    parentActive: "bg-[#bebeeb] text-[#696CFF]",
-    childIdle: "text-[#696CFF] hover:bg-[#e7e7ff]",
+    idle: "text-[#696CFF] hover:bg-[#E7E7FF] hover:text-[#696CFF]",
+    active: "bg-[#E7E7FF] text-[#696CFF]",
+    parentActive: "text-[#696CFF]",
+    childIdle: "text-[#696CFF]",
     childLine: "border-[#e7e7ff]",
 };
 
@@ -68,7 +68,7 @@ export default function Sidebar({ role, onNavigate }: Props) {
                 <Image src={Logo} alt="JobSpring" width={200} height={60} priority />
             </Link>
 
-            <ul className="space-y-3">
+            <ul className="space-y-2">
                 {items.map(({ label, href, icon: Icon, children }) => {
                     if (children) {
                         const open = openKey === label;
@@ -82,13 +82,13 @@ export default function Sidebar({ role, onNavigate }: Props) {
                                     onClick={() => toggle(label)}
                                     aria-expanded={open}
                                     aria-controls={panelId}
-                                    className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${childActive ? COLORS.parentActive : COLORS.idle
+                                    className={`flex w-full cursor-pointer items-center gap-3 rounded-[6px] px-3 py-2.5 text-sm font-semibold transition-colors ${childActive ? COLORS.parentActive : COLORS.idle
                                         }`}
                                 >
-                                    <Icon className="h-4 w-4 shrink-0" />
+                                    <Icon className="h-5 w-5 shrink-0" />
                                     <span className="flex-1 truncate text-left">{label}</span>
                                     <ChevronDown
-                                        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""
+                                        className={`h-5 w-5 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""
                                             }`}
                                     />
                                 </button>
@@ -115,7 +115,7 @@ export default function Sidebar({ role, onNavigate }: Props) {
                                                         }}
                                                         tabIndex={open ? 0 : -1}
                                                         aria-current={active ? "page" : undefined}
-                                                        className={`block rounded-lg px-3 py-2 text-sm transition-colors ${active
+                                                        className={`block rounded-[6px] px-3 py-2.5 text-sm transition-colors ${active
                                                             ? `${COLORS.active} font-semibold`
                                                             : COLORS.childIdle
                                                             }`}
@@ -141,10 +141,10 @@ export default function Sidebar({ role, onNavigate }: Props) {
                                     onNavigate?.();
                                 }}
                                 aria-current={active ? "page" : undefined}
-                                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${active ? COLORS.active : COLORS.idle
+                                className={`flex items-center gap-3 rounded-[6px] px-3 py-2.5 text-sm font-semibold transition-colors ${active ? COLORS.active : COLORS.idle
                                     }`}
                             >
-                                <Icon className="h-4 w-4 shrink-0" />
+                                <Icon className="h-5 w-5 shrink-0" />
                                 <span className="truncate">{label}</span>
                             </Link>
                         </li>

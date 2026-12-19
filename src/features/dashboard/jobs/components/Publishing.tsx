@@ -3,16 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 import { useFormikContext } from "formik";
 import { Pencil } from "lucide-react";
-import {
-    AutocompleteFormField,
-    DateField,
-    SwitchFormField,
-} from "@/src/components/common/AppFormField";
-import { jobStatuses, visibilityOptions } from "@/src/constants/job-data";
 import type { CreateJobValues } from "@/src/features/dashboard/jobs/types";
-
-const StatusOptions = jobStatuses.map((s) => s.name);
-const VisibilityOptions = visibilityOptions.map((v) => v.name);
+import { formatSalaryRange, type Currency } from "@/src/lib/utils";
 
 const stripHtml = (v?: string) =>
     (v ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -32,7 +24,7 @@ function Section({
     children: ReactNode;
 }) {
     return (
-        <div className="rounded-lg border border-gray-200">
+        <div className="rounded-[6px] border border-gray-200">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
                 <h4 className="text-sm font-semibold text-gray-800">{title}</h4>
                 <button
@@ -85,6 +77,8 @@ function Row({
 export default function Publishing({ onEdit }: { onEdit: (step: number) => void }) {
     const { values, setFieldValue } = useFormikContext<CreateJobValues>();
     const published = values.jobStatus === "Published";
+    const PERIOD: Record<string, string> = { Monthly: "month", Daily: "day", Hourly: "hour" };
+    const currency: Currency = values.currency === "KHR" ? "KHR" : "USD";
 
     // Sensible defaults when the user chooses "Published"
     useEffect(() => {
@@ -94,45 +88,12 @@ export default function Publishing({ onEdit }: { onEdit: (step: number) => void 
     }, [published]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const salary =
-        values.salaryType === "Negotiable"
-            ? "Negotiable"
-            : values.salaryMin && values.salaryMax
-                ? `${values.salaryMin} - ${values.salaryMax} ${values.currency} / ${values.salaryType.toLowerCase().replace("ly", "")}`
-                : "";
+    values.salaryType === "Negotiable"
+        ? "Negotiable"
+        : formatSalaryRange(values.salaryMin, values.salaryMax, currency, PERIOD[values.salaryType]);
 
     return (
         <div className="space-y-8">
-            {/* Publishing fields */}
-            <div className="space-y-4">
-                <h3 className="text-sm font-medium text-gray-800">Publishing Settings</h3>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <AutocompleteFormField
-                        name="jobStatus"
-                        label="Job Status"
-                        options={StatusOptions}
-                        multiple={false}
-                    />
-                    <AutocompleteFormField
-                        name="visibility"
-                        label="Visibility"
-                        options={VisibilityOptions}
-                        multiple={false}
-                    />
-                    <DateField name="publishDate" label="Publish Date" />
-                    <DateField name="expirationDate" label="Expiration Date" />
-                </div>
-
-                <SwitchFormField name="featured" label="Featured job (highlighted in listings)" />
-
-                <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-600">
-                    {published
-                        ? `This job will go live on ${formatDate(values.publishDate) || "the publish date"} and close on ${formatDate(values.expirationDate) || "the expiration date"}.`
-                        : "Saved as a draft. Only you can see it, and it won't appear to candidates until you publish it."}
-                </p>
-            </div>
-
-            {/* Review */}
             <div className="space-y-4">
                 <h3 className="text-sm font-medium text-gray-800">Review your job post</h3>
 
@@ -158,17 +119,16 @@ export default function Publishing({ onEdit }: { onEdit: (step: number) => void 
                     </div>
                 </Section>
 
-                <Section title="Requirements" onEdit={() => onEdit(2)}>
-                    <Row label="Education level" value={values.salaryMax} />
-                    <Row label="Field of study" value={values.salaryMax} />
-                    <Row label="Minimum experience" value={values.salaryMax} />
-                    <Row label="Required skills" value={values.salaryMax} wide />
-                    <Row label="Preferred skills" value={values.salaryMax} wide />
-                    <Row label="Languages" value={values.salaryMax} wide />
-                    <Row label="Other requirements" value={values.salaryMax} wide />
+                <Section title="Requirements" onEdit={() => onEdit(1)}>
+                    <div className="sm:col-span-2 lg:col-span-3">
+                        <dt className="text-xs text-gray-500">Job description</dt>
+                        <dd className="mt-0.5 line-clamp-4 text-sm text-gray-900">
+                            {stripHtml(values.requirements) || <span className="text-gray-400">Not set</span>}
+                        </dd>
+                    </div>
                 </Section>
 
-                <Section title="Salary & Compensation" onEdit={() => onEdit(3)}>
+                <Section title="Salary & Compensation" onEdit={() => onEdit(2)}>
                     <Row label="Salary" value={salary} />
                     <Row label="Shown to candidates" value={values.salaryVisible ? "Yes" : "No"} />
                     <Row label="Additional benefits" value={values.additionalBenefits} wide />

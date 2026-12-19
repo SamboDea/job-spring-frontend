@@ -1,200 +1,137 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Formik, Form } from "formik";
-import { Box, Stack, Typography, Button, Chip, CircularProgress } from "@mui/material";
-import { AutocompleteFormField } from "@/src/components/common/AppFormField";
-import useSkill from "../skills/useSkill";
-import useCandidate from "../useCandidate";
-import LoadingOverlay from "@/src/components/common/LoadingOverlay";
-import ImportedItemsPanel from "@/src/features/candidate/components/ImportedItemsPanel";
-import useImportActions from "@/src/features/candidate/cvImport/useImportAction";
-import type { DraftSkill } from "@/src/features/candidate/cvImport/type";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { Autocomplete, TextField } from "@mui/material";
+import { FieldArray, getIn, useFormikContext } from "formik";
+import { useState } from "react";
+import useCandidate from "@/src/features/candidate/useCandidate";
+import useSkill from "@/src/features/candidate/skills/useSkill";
+import {
+  createEmpty,
+  toItem,
+  type SkillItem,
+} from "@/src/features/candidate/skills/mappers";
 
-interface SkillFormValues {
-    skills: string[];
-}
+const SKILL_OPTIONS = [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Java",
+  "Spring Boot",
+  "PostgreSQL",
+];
 
-const normalize = (name: string) => name.trim().toLowerCase();
+export default function SkillSection({
+  candidateId,
+}: {
+  candidateId?: number;
+}) {
+  const { current } = useCandidate();
+  const { deleteCandidateSkill } = useSkill();
+  const { values } = useFormikContext<Record<string, unknown>>();
+  const [inputValue, setInputValue] = useState("");
 
-export default function SkillSection() {
+  const saved = (current?.skills ?? []).map(toItem);
+  const pending: SkillItem[] = getIn(values, "skills") ?? [];
 
-    const { list, candidateSkills: candidateSkillList, loading, getSkills, getCandidateSkills, createSkill, deleteCandidateSkill } = useSkill();
-    const { current } = useCandidate();
-    const candidateId = current?.candidateId;
-    const [editing, setEditing] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const savingRef = useRef(false);
+  return (
+    <FieldArray name="skills">
+      {({ push, remove }) => {
+        const handleAdd = () => {
+          const trimmed = inputValue.trim();
+          if (!trimmed) return;
+          push(createEmpty(trimmed));
+          setInputValue("");
+        };
 
-    const candidateSkills: string[] = useMemo(
-        () => candidateSkillList.map((s) => s.skillName),
-        [candidateSkillList]
-    );
+        return (
+          <section className="flex flex-col gap-4 sm:gap-5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-base font-semibold text-[#696CFF]">Skill</p>
+            </div>
 
-    useEffect(() => {
-        getSkills();
-    }, []);
-
-    useEffect(() => {
-        if (candidateId) getCandidateSkills(candidateId);
-    }, [candidateId]);
-
-    const skillOptions = useMemo(() => {
-        const seen = new Map<string, string>();
-        list.forEach((s) => {
-            const key = normalize(s.skillName);
-            if (key && !seen.has(key)) seen.set(key, s.skillName.trim());
-        });
-        return [...seen.values()];
-    }, [list]);
-
-    const initialValues: SkillFormValues = { skills: candidateSkills };
-
-    // ---------- CV import ----------
-    const existingSkills = new Set(candidateSkills.map(normalize));
-    const isDup = (s: DraftSkill) => existingSkills.has(normalize(s.skillName));
-
-    const { items, busy, error, acceptOne, acceptAll, dismiss, dismissAll } = useImportActions<DraftSkill>(
-        "skills",
-        async (item) => {
-            if (!candidateId) throw new Error("Candidate not ready");
-            const res = await createSkill({ skillName: item.skillName.trim(), createdBy: candidateId });
-            if (!res) throw new Error(`Could not add ${item.skillName}`);
-        },
-        isDup,
-        async () => {
-            if (candidateId) await getCandidateSkills(candidateId);
-        },
-    );
-
-    const handleSubmit = async (values: SkillFormValues) => {
-        if (!candidateId || savingRef.current) return;
-
-        const uniqueAfter = new Map<string, string>();
-        values.skills.forEach((name) => {
-            const key = normalize(name);
-            if (key && !uniqueAfter.has(key)) uniqueAfter.set(key, name.trim());
-        });
-
-        const beforeSet = new Set(candidateSkills.map(normalize));
-
-        const removed = candidateSkillList.filter((s) => !uniqueAfter.has(normalize(s.skillName)));
-        const added = [...uniqueAfter.entries()]
-            .filter(([key]) => !beforeSet.has(key))
-            .map(([, name]) => name);
-
-        savingRef.current = true;
-        setSaving(true);
-        let failed = false;
-        try {
-            for (const skill of removed) {
-                await deleteCandidateSkill(candidateId, skill.skillId);
-            }
-
-            for (const name of added) {
-                const res = await createSkill({ skillName: name, createdBy: candidateId });
-                if (!res) failed = true;
-            }
-
-            await getCandidateSkills(candidateId);
-            if (!failed) {
-                setEditing(false);
-            }
-        } finally {
-            savingRef.current = false;
-            setSaving(false);
-        }
-    };
-
-    return (
-        <Box>
-            <LoadingOverlay show={saving} />
-
-            <ImportedItemsPanel
-                title="Skills imported from your CV"
-                items={items}
-                getTitle={(i) => i.skillName}
-                isDuplicate={isDup}
-                disabled={!candidateId}
-                busy={busy}
-                error={error}
-                onAdd={acceptOne}
-                onAddAll={acceptAll}
-                onDismiss={dismiss}
-                onDismissAll={dismissAll}
-            />
-
-            <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
-                {({ values, resetForm, submitForm }) => (
-                    <Form>
-                        <Stack spacing={2}>
-                            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                                <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "16px", color: "#696CFF" }}>
-                                    Skills
-                                </Typography>
-                                {!editing ? (
-                                    <Button
-                                        size="small"
-                                        onClick={() => setEditing(true)}
-                                        sx={{ color: "#696CFF", background: "none", textTransform: "none" }}
-                                    >
-                                        Edit
-                                    </Button>
-                                ) : (
-                                    <Stack direction="row" spacing={1}>
-                                        <Button
-                                            size="small"
-                                            onClick={() => {
-                                                resetForm();
-                                                setEditing(false);
-                                            }}
-                                            disabled={saving}
-                                            sx={{ color: "#696CFF" }}
-                                        >
-                                            Cancel
-                                        </Button>
-                                        <Button
-                                            size="small"
-                                            onClick={submitForm}
-                                            disabled={saving || loading}
-                                            sx={{ background: "#696CFF", color: "#ffffff", marginBottom: 0 }}
-                                        >
-                                            Save
-                                        </Button>
-                                    </Stack>
-                                )}
-                            </Stack>
-
-                            {loading && list.length === 0 ? (
-                                <CircularProgress size={20} />
-                            ) : editing ? (
-                                <AutocompleteFormField
-                                    name="skills"
-                                    label="Skills"
-                                    options={skillOptions}
-                                    multiple
-                                    freeSolo
-                                />
-                            ) : values.skills.length === 0 ? (
-                                <Typography variant="body2" color="text.secondary">
-                                    No skills added yet.
-                                </Typography>
-                            ) : (
-                                <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
-                                    {values.skills.map((skill) => (
-                                        <Chip
-                                            key={skill}
-                                            label={skill}
-                                            size="small"
-                                            sx={{ bgcolor: "#82E14F", fontSize: "15px", color: "#ffffff", fontWeight: 500, padding: "16px 10px" }}
-                                        />
-                                    ))}
-                                </Stack>
-                            )}
-                        </Stack>
-                    </Form>
+            <div className="flex items-center gap-2">
+              <Autocomplete
+                freeSolo
+                fullWidth
+                size="small"
+                options={SKILL_OPTIONS}
+                inputValue={inputValue}
+                onInputChange={(_, newValue) => setInputValue(newValue)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Add Skill"
+                    placeholder="e.g. TypeScript"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAdd();
+                      }
+                    }}
+                  />
                 )}
-            </Formik>
-        </Box>
-    );
+              />
+              <button
+                type="button"
+                aria-label="Add skill"
+                onClick={handleAdd}
+                disabled={!inputValue.trim()}
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-[#696CFF] px-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#5f61e6] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
+              >
+                <AddRoundedIcon sx={{ fontSize: 18 }} />
+                Add skill
+              </button>
+            </div>
+
+            {(saved.length > 0 || pending.length > 0) && (
+              <div className="flex flex-wrap gap-2">
+                {saved.map((s) => (
+                  <span
+                    key={s.id}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#696CFF]/10 px-3 py-1 text-sm font-medium text-[#696CFF]"
+                  >
+                    {s.skillName}
+                    {s.skillId != null && candidateId && (
+                      <button
+                        type="button"
+                        aria-label={`Delete ${s.skillName}`}
+                        onClick={() =>
+                          deleteCandidateSkill(candidateId, s.skillId!)
+                        }
+                        className="cursor-pointer rounded-full p-0.5 text-[#696CFF] transition hover:bg-[#696CFF]/20"
+                      >
+                        <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                      </button>
+                    )}
+                  </span>
+                ))}
+
+                {pending.map((s, index) => (
+                  <span
+                    key={s.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#696CFF]/50 bg-white px-3 py-1 text-sm font-medium text-gray-700"
+                  >
+                    {s.skillName}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${s.skillName}`}
+                      onClick={() => remove(index)}
+                      className="cursor-pointer rounded-full p-0.5 text-gray-500 transition hover:bg-gray-100"
+                    >
+                      <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      }}
+    </FieldArray>
+  );
 }

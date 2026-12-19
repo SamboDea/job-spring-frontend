@@ -8,7 +8,6 @@ import { stepSchemas } from "@/src/features/dashboard/jobs/validation";
 import { CreateJobValues, initialValues } from "@/src/features/dashboard/jobs/types";
 import Description from "@/src/features/dashboard/jobs/components/Description";
 import BasicInfo from "@/src/features/dashboard/jobs/components/BasicInfo";
-import Requirement from "@/src/features/dashboard/jobs/components/Requirement";
 import Salary from "@/src/features/dashboard/jobs/components/Salary";
 import Publishing from "@/src/features/dashboard/jobs/components/Publishing";
 
@@ -64,12 +63,9 @@ export default function CreateJobPage() {
                             <Description />
                         )}
                         {step === 2 && (
-                            <Requirement />
-                        )}
-                        {step === 3 && (
                             <Salary />
                         )}
-                        {step === 4 && (
+                        {step === 3 && (
                             <Publishing onEdit={goToStep} />
                         )}
 

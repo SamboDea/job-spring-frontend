@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { useFormikContext } from "formik";
-import { AutocompleteFormField, SwitchFormField, TextFormField } from "@/src/components/common/AppFormField";
+import { AutocompleteFormField, CurrencyFormField, SwitchFormField } from "@/src/components/common/AppFormField";
 import { salaryTypes, currencies, benefitOptions } from "@/src/constants/job-data";
 import type { CreateJobValues } from "@/src/features/dashboard/jobs/types";
+import { formatMoney, type Currency } from "@/src/lib/utils";
 
 const SalaryTypeOptions = salaryTypes.map((t) => t.name);
 const CurrencyOptions = currencies.map((c) => c.name);
@@ -15,6 +16,10 @@ const PERIOD: Record<string, string> = { Monthly: "month", Daily: "day", Hourly:
 export default function Salary() {
     const { values, setFieldValue } = useFormikContext<CreateJobValues>();
     const negotiable = values.salaryType === "Negotiable";
+    const currency: Currency = values.currency === "KHR" ? "KHR" : "USD";
+    const period = PERIOD[values.salaryType];
+    const min = formatMoney(values.salaryMin, currency);
+    const max = formatMoney(values.salaryMax, currency);
 
     // Clear the amounts when the salary becomes negotiable
     useEffect(() => {
@@ -24,11 +29,24 @@ export default function Salary() {
         }
     }, [negotiable, setFieldValue]);
 
-    const symbol = values.currency === "KHR" ? "៛" : "$";
+    // KHR has no decimals, so round existing amounts when switching from USD
+    useEffect(() => {
+        if (currency !== "KHR") return;
+        (["salaryMin", "salaryMax"] as const).forEach((key) => {
+            const v = values[key];
+            if (typeof v === "number" && !Number.isInteger(v)) {
+                setFieldValue(key, Math.round(v));
+            }
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currency]);
+
     const preview = negotiable
-        ? "Negotiable"
-        : values.salaryMin && values.salaryMax
-            ? `${symbol}${Number(values.salaryMin).toLocaleString()} - ${symbol}${Number(values.salaryMax).toLocaleString()} / ${PERIOD[values.salaryType]}`
+    ? "Negotiable"
+    : min && max
+        ? `${min} - ${max} / ${period}`
+        : min
+            ? `${min} / ${period}`
             : null;
 
     return (
@@ -40,18 +58,18 @@ export default function Salary() {
                     options={SalaryTypeOptions}
                     multiple={false}
                 />
-                <TextFormField
+                <CurrencyFormField
                     name="salaryMin"
-                    type="number"
                     label="Minimum Salary"
-                    placeholder="e.g. 500"
+                    currency={currency}
+                    placeholder={currency === "KHR" ? "e.g. 2,000,000" : "e.g. 500"}
                     disabled={negotiable}
                 />
-                <TextFormField
+                <CurrencyFormField
                     name="salaryMax"
-                    type="number"
                     label="Maximum Salary"
-                    placeholder="e.g. 800"
+                    currency={currency}
+                    placeholder={currency === "KHR" ? "e.g. 3,000,000" : "e.g. 800"}
                     disabled={negotiable}
                 />
                 <AutocompleteFormField
