@@ -3,5 +3,31 @@
     "fullName": "Full name",
     "gender": "Gender",
     "save": "Save Changes"
-  }
+  },
+  "missionVision": {
+    "mainTitle": "Our Mission And Our Vision",
+    "mission": {
+      "title": "Our Mission",
+      "text": "To connect Cambodian job seekers with trusted employers.",
+      "points": [
+        "Provide a simple and fair platform that everyone can use",
+        "Help students, graduates and professionals find jobs that match their skills",
+        "Make applying and tracking applications easy",
+        "Give companies practical tools to post jobs and hire efficiently",
+        "Support both Khmer and English"
+      ]
+    },
+    "vision": {
+      "title": "Our Vision",
+      "text": "To become Cambodia's most trusted career platform.",
+      "points": [
+        "Everyone has the opportunity to find meaningful work",
+        "Talent is recognized and information is transparent",
+        "Job seekers in Phnom Penh and the provinces have equal access",
+        "Young people grow and businesses become stronger",
+        "Contribute to Cambodia's digital economy"
+      ]
+    }
+  },
+  "team": { "title": "Our Team" }
 }

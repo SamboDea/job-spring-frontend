@@ -1,9 +1,8 @@
-// src/lib/permissions.ts
 import { createAccessControl } from "better-auth/plugins/access";
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 
 export const statement = {
-  ...defaultStatements, // built-in user and session actions
+  ...defaultStatements,
   company: ["view", "approve"],
   job: ["view", "create", "edit", "delete"],
   application: ["apply", "view", "manage"],

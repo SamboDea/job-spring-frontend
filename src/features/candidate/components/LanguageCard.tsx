@@ -23,15 +23,15 @@ export default function LanguageCard({
     >
       <div className="flex">
         <div className="flex flex-col gap-2">
-        <p className="min-w-0 break-words text-base font-semibold text-gray-800">
-          {item.languageName ?? ""}
-        </p>
-        {item.languageLevel && (
-          <span className="inline-flex w-fit items-center rounded-full bg-[#696CFF]/10 px-2.5 py-0.5 text-xs font-medium text-[#696CFF]">
-            {item.languageLevel}
-          </span>
-        )}
-      </div>
+          <p className="min-w-0 break-words text-base font-semibold text-gray-800">
+            {item.languageName ?? ""}
+          </p>
+          {item.languageLevel && (
+            <span className="inline-flex w-fit items-center rounded-full bg-[#696CFF]/10 px-2.5 py-0.5 text-xs font-medium text-[#696CFF]">
+              {item.languageLevel}
+            </span>
+          )}
+        </div>
       </div>
     </CardShell>
   );

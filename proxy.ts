@@ -5,7 +5,7 @@ import { routing } from "@/src/i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
-const candidateRoutes = ["/profile", "/my-jobs"];
+const candidateRoutes = ["/profile", "/my-jobs", "/saved-jobs"];
 
 const companyAndAdminRoutes = [
   "/dashboard",

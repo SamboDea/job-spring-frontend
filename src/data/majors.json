@@ -1,6 +1,6 @@
 [
     {
-        "code": "MJ-01",
+        "majorId": 1,
         "name": "Information Technology",
         "nameKm": "ព័ត៌មានវិទ្យា",
         "specializations": [
@@ -10,7 +10,7 @@
         ]
     },
     {
-        "code": "MJ-02",
+        "majorId": 2,
         "name": "Computer Science",
         "nameKm": "វិទ្យាសាស្ត្រកុំព្យូទ័រ",
         "specializations": [
@@ -20,7 +20,7 @@
         ]
     },
     {
-        "code": "MJ-03",
+        "majorId": 3,
         "name": "Business Administration",
         "nameKm": "ការគ្រប់គ្រងពាណិជ្ជកម្ម",
         "specializations": [
@@ -30,7 +30,7 @@
         ]
     },
     {
-        "code": "MJ-04",
+        "majorId": 4,
         "name": "Accounting and Finance",
         "nameKm": "គណនេយ្យ និងហិរញ្ញវត្ថុ",
         "specializations": [
@@ -40,7 +40,7 @@
         ]
     },
     {
-        "code": "MJ-05",
+        "majorId": 5,
         "name": "Marketing",
         "nameKm": "ទីផ្សារ",
         "specializations": [
@@ -50,7 +50,7 @@
         ]
     },
     {
-        "code": "MJ-06",
+        "majorId": 6,
         "name": "Banking and Finance",
         "nameKm": "ធនាគារ និងហិរញ្ញវត្ថុ",
         "specializations": [
@@ -60,7 +60,7 @@
         ]
     },
     {
-        "code": "MJ-07",
+        "majorId": 7,
         "name": "English Literature",
         "nameKm": "អក្សរសាស្ត្រអង់គ្លេស",
         "specializations": [
@@ -70,7 +70,7 @@
         ]
     },
     {
-        "code": "MJ-08",
+        "majorId": 8,
         "name": "Law",
         "nameKm": "ច្បាប់",
         "specializations": [
@@ -80,7 +80,7 @@
         ]
     },
     {
-        "code": "MJ-09",
+        "majorId": 9,
         "name": "Civil Engineering",
         "nameKm": "វិស្វកម្មសំណង់ស៊ីវិល",
         "specializations": [
@@ -90,7 +90,7 @@
         ]
     },
     {
-        "code": "MJ-10",
+        "majorId": 10,
         "name": "Electrical Engineering",
         "nameKm": "វិស្វកម្មអគ្គិសនី",
         "specializations": [
@@ -100,7 +100,7 @@
         ]
     },
     {
-        "code": "MJ-11",
+        "majorId": 11,
         "name": "Tourism and Hospitality Management",
         "nameKm": "ការគ្រប់គ្រងទេសចរណ៍ និងបដិសណ្ឋារកិច្ច",
         "specializations": [
@@ -110,7 +110,7 @@
         ]
     },
     {
-        "code": "MJ-12",
+        "majorId": 12,
         "name": "Graphic Design",
         "nameKm": "ឌីហ្សាញក្រាហ្វិក",
         "specializations": [

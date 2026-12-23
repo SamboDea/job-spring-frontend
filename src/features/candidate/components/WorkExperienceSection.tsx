@@ -19,6 +19,8 @@ import {
 } from "@/src/features/candidate/work-experience/mappers";
 import { getIn, useFormikContext } from "formik";
 import { useEffect, useState } from "react";
+import conutry from "@/src/data/countries.json";
+import city from "@/src/data/cambodia-provinces.json";
 
 function ExperienceFields({ prefix }: { prefix: string }) {
   const { values, setFieldValue } = useFormikContext<Record<string, unknown>>();
@@ -29,12 +31,17 @@ function ExperienceFields({ prefix }: { prefix: string }) {
   const isCurrent = !!getIn(values, `${prefix}.isCurrent`);
   const endDate = getIn(values, `${prefix}.endDate`);
 
+  const countryOptions = conutry.map((c) => c.name);
+  const cityOptions = city.map((c) => c.name);
+
   // Clear end date when "currently working" is checked
   useEffect(() => {
     if (isCurrent && endDate) {
       setFieldValue(`${prefix}.endDate`, "");
     }
   }, [isCurrent, endDate, prefix, setFieldValue]);
+
+
 
   return (
     <>
@@ -60,13 +67,13 @@ function ExperienceFields({ prefix }: { prefix: string }) {
         <AutocompleteFormField
           name={`${prefix}.country`}
           label="Country"
-          options={["Cambodia"]}
+          options={countryOptions}
           multiple={false}
         />
         <AutocompleteFormField
           name={`${prefix}.city`}
           label="City"
-          options={["Phnom Penh", "Siem Reap", "Sihanoukville"]}
+          options={cityOptions}
           multiple={false}
         />
       </div>

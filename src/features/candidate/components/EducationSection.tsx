@@ -18,12 +18,19 @@ import {
 } from "@/src/features/candidate/education/mappers";
 import { getIn, useFormikContext } from "formik";
 import { useEffect } from "react";
+import conutry from "@/src/data/countries.json";
+import city from "@/src/data/cambodia-provinces.json";
+import majors from "@/src/data/majors.json";
 
 function EducationFields({ prefix }: { prefix: string }) {
   const { values, setFieldValue } = useFormikContext<Record<string, unknown>>();
 
   const isCurrent = !!getIn(values, `${prefix}.isCurrent`);
   const endDate = getIn(values, `${prefix}.endDate`);
+
+  const countryOptions = conutry.map((c) => c.name);
+  const cityOptions = city.map((c) => c.name);
+  const majorOptions = majors.map((m) => m.name);
 
   // Clear end date when "currently studying" is checked
   useEffect(() => {
@@ -50,11 +57,7 @@ function EducationFields({ prefix }: { prefix: string }) {
         <AutocompleteFormField
           name={`${prefix}.majorName`}
           label="Major"
-          options={[
-            "Information Technology",
-            "Computer Science",
-            "Software Engineering",
-          ]}
+          options={majorOptions}
           multiple={false}
         />
       </div>
@@ -63,13 +66,13 @@ function EducationFields({ prefix }: { prefix: string }) {
         <AutocompleteFormField
           name={`${prefix}.country`}
           label="Country"
-          options={["Cambodia"]}
+          options={countryOptions}
           multiple={false}
         />
         <AutocompleteFormField
           name={`${prefix}.city`}
           label="City"
-          options={["Phnom Penh", "Siem Reap", "Sihanoukville"]}
+          options={cityOptions}
           multiple={false}
         />
       </div>

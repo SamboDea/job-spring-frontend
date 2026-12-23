@@ -6,7 +6,7 @@ import provinces from "@/src/data/cambodia-provinces.json";
 import { industry, employmentTypes, workMode } from "@/src/constants/job-data";
 import dynamic from "next/dynamic";
 
-const MapLocationPicker = dynamic(() => import("@/src/components/MapLocationPicker"), {
+const MapLocationPicker = dynamic(() => import("@/src/components/dashboard/MapLocationPicker"), {
     ssr: false,
     loading: () => <div className="h-80 animate-pulse rounded-lg bg-gray-100" />,
 });

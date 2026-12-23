@@ -14,8 +14,9 @@ import {
   UserRound,
   LogOut,
   ChevronDown,
+  Bookmark,
 } from "lucide-react";
-import AppButtonIcon from "../common/AppButtonIcon";
+import AppButtonIcon from "../../common/AppButtonIcon";
 import useUser from "@/src/features/users/useUser";
 import { Person } from "@mui/icons-material";
 
@@ -78,7 +79,7 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs">
+    <header className="sticky top-0 z-50 bg-[#ffffff] backdrop-blur-md border-b border-gray-100 shadow-xs">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-18">
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <Image
@@ -167,6 +168,15 @@ export default function Header() {
                     <UserRound className="w-4 h-4" />
                     My Profile
                   </Link>
+                  <Link
+                    href="/saved-jobs"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  >
+                    <Bookmark className="w-4 h-4" />
+                    Saved Jobs
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
@@ -252,6 +262,14 @@ export default function Header() {
                 >
                   <UserRound className="w-4 h-4" />
                   My Profile
+                </Link>
+                <Link
+                  href="/saved-jobs"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-xl"
+                >
+                  <Bookmark className="w-4 h-4" />
+                  Saved Jobs
                 </Link>
                 <button
                   type="button"
